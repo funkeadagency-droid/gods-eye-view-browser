@@ -108,3 +108,6 @@
 /* Phase 2.1: live aircraft layer */
 .layer-icon.aircraft{color:#74e1f8}.aircraft-dot{background:#74e1f8}.aircraft-note{display:block;margin-top:8px;color:#71869b;font-size:7px;line-height:1.4}.single-filter input{accent-color:#58d4ed}
 @media(max-width:700px){.aircraft-note{font-size:6px}}
+
+/* Aircraft classification: distinct map symbols and matching legend colors. */
+.aircraft-legend{min-width:190px}.aircraft-passenger{background:#42c8ff}.aircraft-cargo{background:#b48cff}.aircraft-private{background:#ffc857}.aircraft-military{background:#ff6268}.aircraft-helicopter{background:#55d69e}.aircraft-other{background:#a9b8c8}.aircraft-legend .legend-dot{width:9px;height:9px;flex:none}@media(max-width:700px){.aircraft-legend{min-width:166px}.aircraft-legend span{font-size:8px}}
