@@ -327,6 +327,13 @@ function applyAircraftFilter(){
   const lang=uiLanguageSelect.value;$('aircraft-summary-count').textContent=aircraftFeatures.length.toLocaleString(lang==='en'?'en-US':lang==='es'?'es-ES':'de-DE')+' '+(lang==='en'?'aircraft':lang==='es'?'aeronaves':'Flugzeuge');renderAircraftList();
 }
 function renderAircraftTrack(id){const points=aircraftHistory.get(id)||[];const features=points.length>1?[{type:'Feature',geometry:{type:'LineString',coordinates:points.map(p=>p.coordinates)},properties:{icao24:id}}]:[];const source=map.getSource('aircraft-track');if(source)source.setData({type:'FeatureCollection',features});}
+function renderAircraftTracks(){
+  const features=[];
+  for(const [id,points] of aircraftHistory.entries()){
+    if(points.length>1)features.push({type:'Feature',geometry:{type:'LineString',coordinates:points.map(p=>p.coordinates)},properties:{icao24:id}});
+  }
+  const source=map.getSource('aircraft-track');if(source)source.setData({type:'FeatureCollection',features});
+}
 async function loadAircraft(){
   if(!$('toggle-aircraft').checked||aircraftRequestActive||!mapReady)return;
   aircraftRequestActive=true;
@@ -350,7 +357,7 @@ async function loadAircraft(){
     if(data.error)throw new Error(data.error);
     $('aircraft-source-status').textContent=(lang==='en'?'ADSB.lol · snapshot ':lang==='es'?'ADSB.lol · datos ':'ADSB.lol · Datenstand ')+updated+' · '+aircraftTotalFeatures.length;
     $('aircraft-status').textContent=lang==='en'?'ADSB.lol · live ADS-B':lang==='es'?'ADSB.lol · ADS-B en directo':'ADSB.lol · Live-ADS-B';
-    if(selectedAircraft)renderAircraftTrack(selectedAircraft);
+    renderAircraftTracks();
     stamp();
   }catch(error){
     $('aircraft-source-status').textContent=lang==='en'?'ADSB.lol · data unavailable':lang==='es'?'ADSB.lol · datos no disponibles':'ADSB.lol · Daten nicht verfügbar';
