@@ -307,14 +307,18 @@ function updateShipCount(){
   }catch(error){console.warn('Ship count unavailable:',error);}
 }
 const shipPhotoCacheKey = name => 'gods-eye-ship-photo:' + name.toLowerCase().trim();
-async function loadShipPhoto(name, mmsi){
-  const key='gods-eye-ship-photo-mmsi-'+mmsi;
+async function loadShipPhoto(name, mmsi, imo){
+  const key='gods-eye-ship-photo-v2-imo-'+(imo||'none')+'-'+mmsi;
   const target=document.getElementById('ship-photo-'+mmsi);
   if(!target)return;
   const lang=uiLanguageSelect.value;
   const label=(de,en,es)=>lang==='en'?en:lang==='es'?es:de;
-  const empty=label('Kein verifiziertes Schiffsfoto verfügbar.','No verified vessel photo available.','No hay una foto verificada del buque.');
-  const sourceUrl='https://openvesselphotos.org/v1/mmsi/'+encodeURIComponent(mmsi);
+  const empty=label('Keine verifizierten Schiffsfotos in Wikimedia Commons gefunden.','No verified vessel photos found in Wikimedia Commons.','No se encontraron fotos verificadas del buque en Wikimedia Commons.');
+  const searchUrl=imo?'https://commons.wikimedia.org/wiki/Category:IMO_'+encodeURIComponent(imo):'https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(name);
+  if(!imo){
+    target.innerHTML='<div class="ship-photo-empty">'+label('Für dieses Schiff fehlt die IMO-Nummer. Deshalb wird kein unzugeordnetes Bild angezeigt.','This vessel has no IMO number available, so no unverified image is shown.','No hay número IMO disponible; no se muestra una imagen sin verificar.')+'</div><a class="ship-photo-link" href="'+searchUrl+'" target="_blank" rel="noopener">'+label('Manuell in Wikimedia Commons suchen','Search Wikimedia Commons','Buscar en Wikimedia Commons')+' ↗</a>';
+    return;
+  }
   let record=null;
   try{
     const cached=localStorage.getItem(key);
@@ -323,44 +327,62 @@ async function loadShipPhoto(name, mmsi){
       if(entry&&Date.now()-entry.savedAt<7*24*60*60*1000)record=entry.record||null;
     }
   }catch{}
+  const api='https://commons.wikimedia.org/w/api.php';
+  const getMembers=async(category)=>{
+    const u=new URL(api);
+    u.search=new URLSearchParams({action:'query',list:'categorymembers',cmtitle:category,cmtype:'file|subcat',cmlimit:'100',format:'json',origin:'*'}).toString();
+    const r=await fetch(u.toString(),{cache:'no-store'});
+    if(!r.ok)throw new Error('Commons category HTTP '+r.status);
+    const j=await r.json();
+    return j.query?.categorymembers||[];
+  };
   if(!record){
     try{
-      const response=await fetch(sourceUrl,{headers:{'Accept':'application/json'},cache:'no-store'});
-      if(response.status===404){record={found:false};}
-      else{
-        if(!response.ok)throw new Error('Open Vessel Photos HTTP '+response.status);
-        const data=await response.json();
-        const photos=Array.isArray(data.photos)?data.photos:Array.isArray(data.vessel?.photos)?data.vessel.photos:[];
-        const first=photos[0]||null;
-        const hasPhoto=!!first||data.photo_count>0||data.photos_count>0||data.main_photo;
-        record=hasPhoto?{
-          found:true,
-          name:data.name||data.vessel?.name||name,
-          credit:first?.credit||first?.author||data.credit||data.author||'Open Vessel Photos',
-          license:first?.license||data.license||'',
-          photoIndex:Number.isInteger(first?.index)?first.index:0
-        }:{found:false};
+      const roots=await getMembers('Category:IMO '+imo);
+      const files=roots.filter(x=>x.ns===6);
+      const firstLevel=roots.filter(x=>x.ns===14).slice(0,12);
+      const childResults=await Promise.all(firstLevel.map(x=>getMembers(x.title).catch(()=>[])));
+      for(const group of childResults){
+        files.push(...group.filter(x=>x.ns===6));
       }
+      const secondLevel=childResults.flat().filter(x=>x.ns===14).slice(0,16);
+      const secondResults=await Promise.all(secondLevel.map(x=>getMembers(x.title).catch(()=>[])));
+      for(const group of secondResults)files.push(...group.filter(x=>x.ns===6));
+      const unique=[...new Map(files.map(x=>[x.title,x])).values()].slice(0,60);
+      if(unique.length){
+        const u=new URL(api);
+        u.search=new URLSearchParams({action:'query',titles:unique.map(x=>x.title).join('|'),prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'900',format:'json',origin:'*'}).toString();
+        const r=await fetch(u.toString(),{cache:'no-store'});
+        if(!r.ok)throw new Error('Commons imageinfo HTTP '+r.status);
+        const j=await r.json();
+        const pages=Object.values(j.query?.pages||{});
+        const photos=pages.filter(x=>x.imageinfo?.[0]?.thumburl).map(x=>{
+          const info=x.imageinfo[0],meta=info.extmetadata||{};
+          const clean=v=>String(v||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&#160;/g,' ').replace(/\s+/g,' ').trim();
+          return {title:x.title,url:info.thumburl,source:info.descriptionurl,artist:clean(meta.Artist?.value)||'Wikimedia Commons',license:clean(meta.LicenseShortName?.value)||'',description:clean(meta.ImageDescription?.value)};
+        });
+        const nameTokens=String(name||'').toLowerCase().replace(/[^a-z0-9äöüß ]/gi,' ').split(/\s+/).filter(x=>x.length>2);
+        const ranked=photos.map(photo=>{
+          const text=(photo.title+' '+photo.description).toLowerCase();
+          return {...photo,score:nameTokens.reduce((n,t)=>n+(text.includes(t)?1:0),0)};
+        }).filter(x=>x.score>0).sort((x,y)=>y.score-x.score);
+        record={photos:ranked.slice(0,4)};
+      }else record={photos:[]};
       localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),record}));
     }catch(error){
-      console.warn('Verified vessel photo lookup failed:',error);
-      record={error:true};
+      console.warn('Wikimedia vessel photo lookup failed:',error);
+      record={error:true,photos:[]};
     }
   }
   const current=document.getElementById('ship-photo-'+mmsi);
   if(!current||selectedShipMmsi!==mmsi)return;
-  if(!record?.found){
-    current.innerHTML='<div class="ship-photo-empty">'+(record?.error?label('Fotoquelle momentan nicht erreichbar.','Photo source temporarily unavailable.','Fuente de fotos no disponible temporalmente.'):empty)+'</div><a class="ship-photo-link" href="'+sourceUrl+'" target="_blank" rel="noopener">'+label('Open Vessel Photos prüfen','Check Open Vessel Photos','Consultar Open Vessel Photos')+' ↗</a>';
+  const photos=Array.isArray(record.photos)?record.photos:[];
+  if(!photos.length){
+    current.innerHTML='<div class="ship-photo-empty">'+(record.error?label('Wikimedia Commons ist momentan nicht erreichbar.','Wikimedia Commons is temporarily unavailable.','Wikimedia Commons no está disponible temporalmente.'):empty)+'</div><a class="ship-photo-link" href="'+searchUrl+'" target="_blank" rel="noopener">'+label('Schiffsfotos und IMO-Kategorie öffnen','Open vessel photos and IMO category','Abrir fotos y categoría IMO')+' ↗</a>';
     return;
   }
-  const imageUrl='https://openvesselphotos.org/v1/mmsi/'+encodeURIComponent(mmsi)+'.jpg?size=800';
-  const credit=[record.credit,record.license,'Open Vessel Photos'].filter(Boolean).join(' · ');
-  current.innerHTML='<a class="ship-photo-link" href="'+sourceUrl+'" target="_blank" rel="noopener"><img class="ship-photo-image" src="'+imageUrl+'" alt="'+escapeHtml(record.name||name)+'" loading="lazy"><span>'+escapeHtml(credit)+' · '+label('Quelle öffnen ↗','Open source ↗','Abrir fuente ↗')+'</span></a>';
-  const img=current.querySelector('img');
-  img?.addEventListener('error',()=>{
-    const box=document.getElementById('ship-photo-'+mmsi);
-    if(box)box.innerHTML='<div class="ship-photo-empty">'+empty+'</div><a class="ship-photo-link" href="'+sourceUrl+'" target="_blank" rel="noopener">'+label('Quelle prüfen','Check source','Consultar fuente')+' ↗</a>';
-  },{once:true});
+  current.innerHTML='<div class="ship-photo-gallery">'+photos.map((photo,index)=>'<a class="ship-photo-link" href="'+safeUrl(photo.source)+'" target="_blank" rel="noopener"><img class="ship-photo-image" src="'+safeUrl(photo.url)+'" alt="'+escapeHtml(name)+'" loading="lazy"><span>'+escapeHtml(photo.artist)+(photo.license?' · '+escapeHtml(photo.license):'')+'</span></a>').join('')+'</div><a class="ship-photo-more" href="'+searchUrl+'" target="_blank" rel="noopener">'+label('Weitere Schiffsfotos auf Wikimedia Commons','More vessel photos on Wikimedia Commons','Más fotos del buque en Wikimedia Commons')+' ↗</a>';
+  current.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.closest('a')?.remove(),{once:true}));
 }
 async function showShipDetails(feature){
   const raw=feature.properties||{};
@@ -400,7 +422,8 @@ async function showShipDetails(feature){
   ];
   const html='<div class="tag">OPEN WATERS AIS · '+label('SCHIFFSVERKEHR','MARITIME TRAFFIC','TRÁFICO MARÍTIMO')+'</div><h3>'+escapeHtml(p.name||baseName)+'</h3><div class="big-value">'+escapeHtml(mmsi)+'</div><div class="ship-photo" id="ship-photo-'+escapeHtml(mmsi)+'"><div class="aircraft-photo-loading">'+label('Schiffsfoto wird gesucht …','Looking up vessel photo …','Buscando foto del buque …')+'</div></div><dl>'+rows.map(([k,v])=>'<dt>'+escapeHtml(k)+'</dt><dd>'+val(v)+'</dd>').join('')+'</dl><small class="aircraft-note">'+label('AIS-Positionen können verzögert oder unvollständig sein. Nicht für Navigation oder Sicherheitsentscheidungen verwenden.','AIS positions may be delayed or incomplete. Do not use for navigation or safety decisions.','Las posiciones AIS pueden estar retrasadas o incompletas. No usar para navegación ni seguridad.')+'</small><a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters AIS · '+label('Datenquelle öffnen','Open data source','Abrir fuente de datos')+' ↗</a>';
   renderDetails(html);
-  loadShipPhoto(String(p.name||baseName),mmsi);
+  const imo=String(p.imo||details.imo||details.IMO||p.IMO||'').replace(/[^0-9]/g,'');
+  loadShipPhoto(String(p.name||baseName),mmsi,imo);
 }
 function showDetails(feature) {
   const p = feature.properties || {};
