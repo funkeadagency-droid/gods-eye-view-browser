@@ -108,6 +108,12 @@ languageSelect.addEventListener('change', () => applyMapLanguage(languageSelect.
 
 map.on('load', () => {
   mapReady = true;
+  // The Liberty basemap's road-number shield badges render as empty white boxes on some devices; hide only those badges while preserving roads and labels.
+  for (const layer of map.getStyle().layers) {
+    if (layer.type === 'symbol' && /shield/i.test(layer.id)) {
+      map.setLayoutProperty(layer.id, 'visibility', 'none');
+    }
+  }
   map.setProjection({ type: 'globe' });
   map.addSource('earthquakes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({
