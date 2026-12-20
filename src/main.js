@@ -10,7 +10,8 @@ app.innerHTML = `
     <div class="live"><i></i><span>PUBLIC DATA</span></div>
   </header>
   <main class="workspace">
-    <aside class="panel">
+    <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="false" aria-label="Seitenleiste öffnen">☰</button>
+    <aside class="panel" id="side-panel">
       <div class="panel-heading"><span>GLOBALE ÜBERSICHT</span><span class="muted">01 / 04</span></div>
       <div class="metric-grid">
         <div class="metric"><b id="quake-count">—</b><small>ERDBEBEN · 24H</small></div>
@@ -61,7 +62,7 @@ function addQuake(feature) {
   const color = mag >= 5 ? Cesium.Color.fromCssColorString('#ff5d58') : mag >= 3 ? Cesium.Color.fromCssColorString('#ffb454') : Cesium.Color.fromCssColorString('#55d6c2');
   const entity = viewer.entities.add({
     position: Cesium.Cartesian3.fromDegrees(lon, lat, 15000),
-    point: { pixelSize: Math.max(6, Math.min(18, 5 + mag * 2)), color, outlineColor: Cesium.Color.WHITE.withAlpha(.8), outlineWidth: 1, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+    point: { pixelSize: Math.max(6, Math.min(18, 5 + mag * 2)), color, outlineColor: Cesium.Color.WHITE.withAlpha(.8), outlineWidth: 1 },
     properties: { kind: 'earthquake', title: feature.properties.place || 'Erdbeben', magnitude: mag, depth, time: feature.properties.time, url: feature.properties.url, status: feature.properties.status }
   });
   entities.quakes.push(entity);
@@ -94,8 +95,8 @@ async function loadIss() {
     if (!entities.iss) {
       entities.iss = viewer.entities.add({
         position,
-        point: { pixelSize: 12, color: Cesium.Color.fromCssColorString('#66d9ff'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-        label: { text: 'ISS', font: '12px sans-serif', fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(0, -18), disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        point: { pixelSize: 12, color: Cesium.Color.fromCssColorString('#66d9ff'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
+        label: { text: 'ISS', font: '12px sans-serif', fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(0, -18) },
         properties: { kind: 'iss', title: 'Internationale Raumstation', latitude: p.latitude, longitude: p.longitude, altitude: p.altitude, velocity: p.velocity }
       });
     } else {
@@ -129,6 +130,15 @@ function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c =>
 function safeUrl(value) { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : '#'; } catch { return '#'; } }
 
 viewer.selectedEntityChanged.addEventListener(entity => { if (entity) showDetails(entity); });
+const panelToggle = $('panel-toggle');
+const sidePanel = $('side-panel');
+panelToggle.addEventListener('click', () => {
+  const isOpen = sidePanel.classList.toggle('is-open');
+  panelToggle.setAttribute('aria-expanded', String(isOpen));
+  panelToggle.setAttribute('aria-label', isOpen ? 'Seitenleiste schließen' : 'Seitenleiste öffnen');
+  panelToggle.textContent = isOpen ? '×' : '☰';
+  requestAnimationFrame(() => viewer.resize());
+});
 $('toggle-quakes').addEventListener('change', e => entities.quakes.forEach(entity => entity.show = e.target.checked));
 $('toggle-iss').addEventListener('change', e => { if (entities.iss) entities.iss.show = e.target.checked; });
 $('home-btn').addEventListener('click', () => viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(12, 24, 24500000), duration: 1.2 }));
