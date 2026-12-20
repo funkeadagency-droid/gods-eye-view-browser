@@ -51,6 +51,7 @@ const languageSelect = $('map-language');
 function applyUiLanguage(language){const d=UI_TEXT[language]||UI_TEXT.de;document.documentElement.lang=language;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(d[k])el.textContent=d[k];});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const k=el.dataset.i18nPlaceholder;if(d[k])el.placeholder=d[k];});document.querySelectorAll('[data-i18n-title]').forEach(el=>{const k=el.dataset.i18nTitle;if(d[k])el.title=d[k];});document.querySelector('label[for="ui-language"]').textContent=d.uiLabel;document.querySelector('label[for="map-language"]').textContent=d.mapLabel;
       const periodLabels=language==='en'?['24 hours','7 days','30 days']:language==='es'?['24 horas','7 días','30 días']:['24 Stunden','7 Tage','30 Tage'];
       document.querySelectorAll('#quake-period,.single-filter select').forEach(select=>Array.from(select.options).forEach((option,index)=>option.textContent=periodLabels[index]));
+      if(aircraftTotalFeatures.length)applyAircraftFilter();
       const magnitudeOptions=$('quake-min-mag')?.options;
       if(magnitudeOptions&&magnitudeOptions[0])magnitudeOptions[0].textContent=language==='en'?'All':language==='es'?'Todos':'Alle';
 
@@ -94,7 +95,7 @@ function syncLayer(layerKey) {
   syncLegendPositions();
 }
 function syncLegendPositions() {
-  const legends = ['quake-legend', 'fire-legend', 'volcano-legend'].map($).filter(el => el && !el.hidden);
+  const legends = ['quake-legend', 'fire-legend', 'volcano-legend', 'aircraft-legend'].map($).filter(el => el && !el.hidden);
   let offset = window.matchMedia('(max-width: 700px)').matches ? 10 : 14;
   for (const legend of legends) {
     legend.style.bottom = offset + 'px';
