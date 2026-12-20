@@ -5,38 +5,46 @@ const app = document.querySelector('#app');
 app.innerHTML = `
   <header class="topbar">
     <div class="brand"><span class="brand-mark">◎</span><div><strong>GOD'S EYE VIEW</strong><small>PUBLIC SIGNALS · BROWSER EDITION</small></div></div>
-    <form id="search-form" class="search"><span>⌕</span><input id="search-input" placeholder="Ort, Stadt oder Koordinaten suchen" autocomplete="off"><button>SUCHEN</button></form>
-    <div class="language-control"><label for="map-language">KARTENSPRACHE</label><select id="map-language" aria-label="Sprache der Kartenbeschriftungen"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option></select></div>
+    <form id="search-form" class="search"><span>⌕</span><input id="search-input" data-i18n-placeholder="searchPlaceholder" placeholder="Ort, Stadt oder Koordinaten suchen" autocomplete="off"><button data-i18n="search">SUCHEN</button></form>
+    <div class="language-control"><label for="ui-language">OBERFLÄCHE</label><select id="ui-language" aria-label="Sprache der Benutzeroberfläche"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option></select></div><div class="language-control map-language-control"><label for="map-language">KARTENSPRACHE</label><select id="map-language" aria-label="Sprache der Kartenbeschriftungen"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option></select></div>
     <div class="live"><i></i><span>PUBLIC DATA</span></div>
   </header>
   <main class="workspace">
     <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="false" aria-label="Seitenleiste öffnen">☰</button>
     <aside class="panel" id="side-panel">
-      <div class="panel-heading"><span>GLOBALE ÜBERSICHT</span><span class="muted">01 / 04</span></div>
-      <div class="metric-grid"><div class="metric"><b id="quake-count">—</b><small>ERDBEBEN · 24H</small></div><div class="metric"><b id="iss-state">—</b><small>ISS-STATUS</small></div></div>
-      <div class="section-title">DATENEBENEN <span class="layer-count">05</span></div>
-      <label class="layer"><span class="layer-icon quake">✳</span><span><b>Erdbeben</b><small>USGS · letzte 24 Stunden</small></span><input id="toggle-quakes" type="checkbox" checked></label>
-      <label class="layer"><span class="layer-icon orbit">⌁</span><span><b>Internationale Raumstation</b><small>ISS · aktuelle Position</small></span><input id="toggle-iss" type="checkbox" checked></label>
-      <label class="layer"><span class="layer-icon fire">♨</span><span><b>Waldbrände</b><small id="wildfire-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-fires" type="checkbox"></label>
-      <label class="layer"><span class="layer-icon volcano">▲</span><span><b>Vulkane</b><small id="volcano-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-volcanoes" type="checkbox"></label>
+      <div class="panel-heading"><span data-i18n="overview">GLOBALE ÜBERSICHT</span><span class="muted">01 / 04</span></div>
+      <div class="metric-grid"><div class="metric"><b id="quake-count">—</b><small data-i18n="quakes24">ERDBEBEN · 24H</small></div><div class="metric"><b id="iss-state">—</b><small data-i18n="issStatus">ISS-STATUS</small></div></div>
+      <div class="section-title"><span data-i18n="layers">DATENEBENEN</span> <span class="layer-count">05</span></div>
+      <label class="layer"><span class="layer-icon quake">✳</span><span><b data-i18n="earthquakes">Erdbeben</b><small data-i18n="last24">USGS · letzte 24 Stunden</small></span><input id="toggle-quakes" type="checkbox" checked></label>
+      <label class="layer"><span class="layer-icon orbit">⌁</span><span><b data-i18n="spaceStation">Internationale Raumstation</b><small data-i18n="currentPosition">ISS · aktuelle Position</small></span><input id="toggle-iss" type="checkbox" checked></label>
+      <label class="layer"><span class="layer-icon fire">♨</span><span><b data-i18n="wildfires">Waldbrände</b><small id="wildfire-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-fires" type="checkbox"></label>
+      <label class="layer"><span class="layer-icon volcano">▲</span><span><b data-i18n="volcanoes">Vulkane</b><small id="volcano-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-volcanoes" type="checkbox"></label>
       
       
-      <div class="section-title">AUSGEWÄHLTES OBJEKT</div>
-      <div id="details" class="details empty">Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.</div>
-      <div class="panel-footer"><span class="pulse"></span> DATENQUELLEN DIREKT ABGEFRAGT</div>
+      <div class="section-title" data-i18n="selectedObject">AUSGEWÄHLTES OBJEKT</div>
+      <div id="details" class="details empty"><span data-i18n="selectMarker">Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.</span></div>
+      <div class="panel-footer"><span class="pulse"></span> <span data-i18n="sourcesLive">DATENQUELLEN DIREKT ABGEFRAGT</span></div>
     </aside>
-    <section id="detail-sheet" class="detail-sheet" aria-live="polite"><div class="sheet-handle"></div><div class="sheet-heading"><span>EREIGNISDETAILS</span><button id="close-detail" type="button" aria-label="Details schließen">×</button></div><div id="mobile-details" class="details empty">Wähle ein Ereignis aus.</div></section>
-    <section class="map-wrap"><div id="globe"></div><div id="fire-legend" class="data-legend" hidden><strong>WALDBRÄNDE</strong><span><i class="legend-dot fire-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div id="volcano-legend" class="data-legend" hidden><strong>VULKANISCHE AKTIVITÄT</strong><span><i class="legend-dot volcano-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht">⌂</button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend data-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
+    <section id="detail-sheet" class="detail-sheet" aria-live="polite"><div class="sheet-handle"></div><div class="sheet-heading"><span data-i18n="eventDetails">EREIGNISDETAILS</span><button id="close-detail" type="button" aria-label="Details schließen">×</button></div><div id="mobile-details" class="details empty"><span data-i18n="selectEvent">Wähle ein Ereignis aus.</span></div></section>
+    <section class="map-wrap"><div id="globe"></div><div id="fire-legend" class="data-legend" hidden><strong>WALDBRÄNDE</strong><span><i class="legend-dot fire-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div id="volcano-legend" class="data-legend" hidden><strong>VULKANISCHE AKTIVITÄT</strong><span><i class="legend-dot volcano-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht" data-i18n-title="worldView">⌂</button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend data-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
   </main>
   <footer class="statusbar"><span id="status">Initialisiere Globus …</span><span id="updated">Warte auf Daten</span><span>BUILD 0.2.0</span></footer>
 `;
 
 const $ = id => document.getElementById(id);
 const setStatus = message => { $('status').textContent = message; };
+const UI_TEXT = {
+de:{overview:'GLOBALE ÜBERSICHT',quakes24:'ERDBEBEN · 24H',issStatus:'ISS-STATUS',layers:'DATENEBENEN',earthquakes:'Erdbeben',last24:'USGS · letzte 24 Stunden',spaceStation:'Internationale Raumstation',currentPosition:'ISS · aktuelle Position',wildfires:'Waldbrände',volcanoes:'Vulkane',selectedObject:'AUSGEWÄHLTES OBJEKT',selectMarker:'Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.',sourcesLive:'DATENQUELLEN DIREKT ABGEFRAGT',eventDetails:'EREIGNISDETAILS',selectEvent:'Wähle ein Ereignis aus.',searchPlaceholder:'Ort, Stadt oder Koordinaten suchen',search:'SUCHEN',uiLabel:'OBERFLÄCHE',mapLabel:'KARTENSPRACHE'},
+en:{overview:'GLOBAL OVERVIEW',quakes24:'EARTHQUAKES · 24H',issStatus:'ISS STATUS',layers:'DATA LAYERS',earthquakes:'Earthquakes',last24:'USGS · last 24 hours',spaceStation:'International Space Station',currentPosition:'ISS · current position',wildfires:'Wildfires',volcanoes:'Volcanoes',selectedObject:'SELECTED OBJECT',selectMarker:'Select a marker on the globe to view available information.',sourcesLive:'DATA SOURCES QUERIED DIRECTLY',eventDetails:'EVENT DETAILS',selectEvent:'Select an event.',searchPlaceholder:'Search place, city or coordinates',search:'SEARCH',uiLabel:'INTERFACE',mapLabel:'MAP LABELS'},
+es:{overview:'VISTA GLOBAL',quakes24:'TERREMOTOS · 24 H',issStatus:'ESTADO DE LA EEI',layers:'CAPAS DE DATOS',earthquakes:'Terremotos',last24:'USGS · últimas 24 horas',spaceStation:'Estación Espacial Internacional',currentPosition:'EEI · posición actual',wildfires:'Incendios forestales',volcanoes:'Volcanes',selectedObject:'OBJETO SELECCIONADO',selectMarker:'Selecciona un marcador del globo para ver la información disponible.',sourcesLive:'FUENTES DE DATOS CONSULTADAS DIRECTAMENTE',eventDetails:'DETALLES DEL EVENTO',selectEvent:'Selecciona un evento.',searchPlaceholder:'Buscar lugar, ciudad o coordenadas',search:'BUSCAR',uiLabel:'INTERFAZ',mapLabel:'IDIOMA DEL MAPA'}
+};
+function applyUiLanguage(language){const d=UI_TEXT[language]||UI_TEXT.de;document.documentElement.lang=language;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(d[k])el.textContent=d[k];});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const k=el.dataset.i18nPlaceholder;if(d[k])el.placeholder=d[k];});document.querySelectorAll('[data-i18n-title]').forEach(el=>{const k=el.dataset.i18nTitle;if(d[k])el.title=d[k];});document.querySelector('label[for="ui-language"]').textContent=d.uiLabel;document.querySelector('label[for="map-language"]').textContent=d.mapLabel;localStorage.setItem('gods-eye-ui-language',language);}
+const savedUiLanguage=localStorage.getItem('gods-eye-ui-language');if(['de','en','es'].includes(savedUiLanguage))uiLanguageSelect.value=savedUiLanguage;applyUiLanguage(uiLanguageSelect.value);uiLanguageSelect.addEventListener('change',()=>applyUiLanguage(uiLanguageSelect.value));
 const stamp = () => $('updated').textContent = 'AKTUALISIERT ' + new Date().toLocaleTimeString('de-DE');
 const sidePanel = $('side-panel');
 const panelToggle = $('panel-toggle');
 const languageSelect = $('map-language');
+const uiLanguageSelect = $('ui-language');
 let quakeFeatures = [];
 let issFeature = null;
 let wildfireFeatures = [];
