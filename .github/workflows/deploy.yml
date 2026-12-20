@@ -1,6 +1,8 @@
 name: Deploy browser app to GitHub Pages
 
 on:
+  schedule:
+    - cron: '*/10 * * * *'
   push:
     branches: [main]
   workflow_dispatch:
@@ -25,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Fetch regional live aircraft snapshot
+        run: python3 scripts/fetch-aircraft.py
       - run: npm install
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
