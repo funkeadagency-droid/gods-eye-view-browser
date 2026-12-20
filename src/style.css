@@ -41,3 +41,6 @@
 .maplibregl-ctrl-attrib{background:#091421d9!important;color:#9bb2c5!important;font-size:9px!important}
 .maplibregl-ctrl-attrib a{color:#8edcf0!important}
 @media(max-width:700px){.topbar{gap:7px}.language-control{gap:4px}.language-control label{display:none}.language-control select{height:30px;font-size:10px;padding-left:6px;padding-right:18px;max-width:92px}.live{display:none}.maplibregl-ctrl-bottom-right{right:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}.maplibregl-ctrl-attrib{font-size:8px!important}.maplibregl-ctrl-attrib-button{width:24px!important;height:24px!important}}
+
+/* Layer legends are visible only while their data layer is enabled. */
+.quake-legend[hidden]{display:none!important}
