@@ -15,7 +15,7 @@ app.innerHTML = `
       <div class="panel-heading"><span data-i18n="overview">GLOBALE ÜBERSICHT</span><span class="muted">01 / 04</span></div>
       <div class="metric-grid"><div class="metric"><b id="quake-count">—</b><small data-i18n="quakes24">ERDBEBEN · 24H</small></div><div class="metric"><b id="iss-state">—</b><small data-i18n="issStatus">ISS-STATUS</small></div></div>
       <div class="section-title"><span data-i18n="layers">DATENEBENEN</span> <span class="layer-count">05</span></div>
-      <label class="layer"><span class="layer-icon quake">✳</span><span><b data-i18n="earthquakes">Erdbeben</b><small data-i18n="last24">USGS · letzte 24 Stunden</small></span><input id="toggle-quakes" type="checkbox" checked></label>
+      <label class="layer"><span class="layer-icon quake">✳</span><span><b data-i18n="earthquakes">Erdbeben</b><small data-i18n="last24">USGS · letzte 24 Stunden</small><small id="quake-source-status" class="source-status">Warte auf Daten</small></span><input id="toggle-quakes" type="checkbox" checked></label>
       <label class="layer"><span class="layer-icon orbit">⌁</span><span><b data-i18n="spaceStation">Internationale Raumstation</b><small data-i18n="currentPosition">ISS · aktuelle Position</small></span><input id="toggle-iss" type="checkbox" checked></label>
       <label class="layer"><span class="layer-icon fire">♨</span><span><b data-i18n="wildfires">Waldbrände</b><small id="wildfire-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-fires" type="checkbox"></label>
       <label class="layer"><span class="layer-icon volcano">▲</span><span><b data-i18n="volcanoes">Vulkane</b><small id="volcano-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-volcanoes" type="checkbox"></label>

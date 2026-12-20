@@ -60,3 +60,10 @@
 
 /* The N is physically anchored to the arrow tip; the complete compass rotor turns as one unit. */
 .map-tools .compass-btn{display:grid;place-items:center;padding:0;line-height:1;color:#9eb4c8}.map-tools .compass-rotor{position:relative;display:block;width:28px;height:28px;transform-origin:50% 50%;transition:transform .12s linear}.map-tools .compass-rotor .compass-needle{position:absolute;left:50%;top:5px;transform:translateX(-50%);font-size:25px;font-weight:800;line-height:22px;color:#ff625b}.map-tools .compass-rotor .compass-n{position:absolute;left:50%;top:-2px;transform:translateX(-50%);z-index:1;font-size:9px;line-height:10px;font-weight:800;color:#f2f6fa;text-shadow:0 1px 3px #091421}
+
+/* Phase 1: compact data filters and readable source health indicators */
+.filter-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0 7px;border-bottom:1px solid #172535}
+.filter-panel label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#8298ad;font-size:7px;letter-spacing:.8px;font-weight:700}
+.filter-panel select{width:100%;height:29px;padding:0 6px;border:1px solid #2a4053;border-radius:4px;background:#0d1724;color:#dce7f3;font-size:10px;letter-spacing:0}
+.source-status{color:#55cda5!important;font-size:8px!important;letter-spacing:0!important;font-weight:500}
+@media(max-width:700px){.filter-panel{gap:5px;padding:8px 0 6px}.filter-panel label{font-size:6px;letter-spacing:.35px}.filter-panel select{height:27px;font-size:9px}.source-status{font-size:7px!important}}
