@@ -203,6 +203,38 @@ map.on('load', () => {
 });
 map.on('error', event => { if (event.error) setStatus('Kartenverbindung: ' + event.error.message); });
 
+const aircraftPhotoCacheKey = id => 'gods-eye-aircraft-photo:' + id;
+async function fetchAircraftPhoto(url) {
+  const response = await fetch(url, { headers:{ 'Accept':'application/json' }, cache:'no-store' });
+  if (!response.ok) throw new Error('Photo API HTTP ' + response.status);
+  return response.json();
+}
+async function loadAircraftPhoto(p) {
+  const hex=String(p.icao24||'').trim().toLowerCase();
+  const registration=String(p.registration||'').trim().toUpperCase();
+  const containerId='aircraft-photo-'+hex;
+  const cached=hex?localStorage.getItem(aircraftPhotoCacheKey(hex)):null;
+  let result=null;
+  if(cached){
+    try{const entry=JSON.parse(cached);if(entry&&Date.now()-entry.savedAt<24*60*60*1000)result=entry.photo||null;}catch{}
+  }
+  if(!cached||(()=>{try{return Date.now()-JSON.parse(cached).savedAt>=24*60*60*1000;}catch{return true;}})()){
+    try{
+      let data=hex?await fetchAircraftPhoto('https://api.planespotters.net/pub/photos/hex/'+encodeURIComponent(hex)):null;
+      if(!data?.photos?.length&&registration)data=await fetchAircraftPhoto('https://api.planespotters.net/pub/photos/reg/'+encodeURIComponent(registration));
+      const photo=data?.photos?.[0];
+      if(photo?.thumbnail?.src||photo?.thumbnail_large?.src){
+        result={src:photo.thumbnail_large?.src||photo.thumbnail?.src,link:photo.link||'https://www.planespotters.net/',photographer:photo.photographer||'Planespotters.net'};
+      }
+      if(hex)localStorage.setItem(aircraftPhotoCacheKey(hex),JSON.stringify({savedAt:Date.now(),photo:result}));
+    }catch(error){console.warn('Aircraft photo lookup failed:',error);}
+  }
+  if(!result)return;
+  const safeSrc=safeUrl(result.src),safeLink=safeUrl(result.link);
+  if(safeSrc==='#')return;
+  const markup='<a class="aircraft-photo-link" href="'+safeLink+'" target="_blank" rel="noopener"><img class="aircraft-photo-image" src="'+safeSrc+'" alt="'+escapeHtml(p.aircraftType||p.registration||'Aircraft')+'" loading="lazy"><span>'+escapeHtml(result.photographer)+' · Planespotters.net ↗</span></a>';
+  document.querySelectorAll('#'+containerId).forEach(el=>{el.innerHTML=markup;});
+}
 function renderDetails(html) {
   $('details').className = 'details'; $('details').innerHTML = html;
   $('mobile-details').className = 'details'; $('mobile-details').innerHTML = html;
@@ -238,8 +270,8 @@ function showDetails(feature) {
     const routeCount=aircraftHistory.get(p.icao24)?.length||0;
     const optional=(v,suffix='')=>v!==null&&v!==undefined&&v!==''?escapeHtml(String(v)+suffix):unavailable;
     const emergency=p.emergency&&p.emergency!=='none'?String(p.emergency):'';
-    const html='<div class="tag">ADSB.LOL · '+(p.military?label('MILITÄR · GLOBALER FEED','MILITARY · GLOBAL FEED','MILITAR · COBERTURA GLOBAL'):label('LIVE ADS-B','LIVE ADS-B','ADS-B EN DIRECTO'))+'</div><h3>'+escapeHtml((p.callsign||p.icao24||label('Flugzeug','Aircraft','Aeronave')).trim())+'</h3><div class="big-value">'+escapeHtml(p.onGround?label('Am Boden','On ground','En tierra'):label('In der Luft','Airborne','En vuelo'))+'</div><dl><dt>'+label('KENNUNG','ICAO24','ICAO24')+'</dt><dd>'+escapeHtml(p.icao24||'—')+'</dd><dt>'+label('REGISTRIERUNG','REGISTRATION','MATRÍCULA')+'</dt><dd>'+escapeHtml(p.registration||'—')+'</dd><dt>'+label('LAND','COUNTRY','PAÍS')+'</dt><dd>'+escapeHtml(p.country||'—')+'</dd><dt>'+label('FLUGZEUGTYP','AIRCRAFT TYPE','TIPO DE AERONAVE')+'</dt><dd>'+escapeHtml(p.aircraftType||'—')+'</dd><dt>'+label('BETREIBER','OPERATOR','OPERADOR')+'</dt><dd>'+escapeHtml(p.operator||'—')+'</dd><dt>'+label('FLUGHÖHE','ALTITUDE','ALTITUD')+'</dt><dd>'+altitude+'</dd><dt>'+label('GEOMETRISCHE HÖHE','GEOMETRIC ALTITUDE','ALTITUD GEOMÉTRICA')+'</dt><dd>'+optional(p.geometricAltitudeM===null?null:(p.geometricAltitudeM/1000).toFixed(2),' km')+'</dd><dt>'+label('GESCHWINDIGKEIT','SPEED','VELOCIDAD')+'</dt><dd>'+speed+'</dd><dt>'+label('KURSRICHTUNG','HEADING','RUMBO')+'</dt><dd>'+heading+'</dd><dt>'+label('STEIG-/SINKRATE','VERTICAL RATE','TASA VERTICAL')+'</dt><dd>'+climb+'</dd><dt>'+label('SQUAWK','SQUAWK','SQUAWK')+'</dt><dd>'+optional(p.squawk)+'</dd><dt>'+label('NOTFALLSTATUS','EMERGENCY','EMERGENCIA')+'</dt><dd>'+escapeHtml(emergency||unavailable)+'</dd><dt>'+label('MELDUNGEN','MESSAGES','MENSAJES')+'</dt><dd>'+optional(p.messages)+'</dd><dt>'+label('SIGNALSTÄRKE','SIGNAL STRENGTH','SEÑAL')+'</dt><dd>'+optional(p.signalDbfs,' dBFS')+'</dd><dt>'+label('LETZTES SIGNAL','LAST CONTACT','ÚLTIMO CONTACTO')+'</dt><dd>'+escapeHtml(seen)+'</dd><dt>'+label('VERLAUF IN DIESER SITZUNG','SESSION TRACK','RECORRIDO DE SESIÓN')+'</dt><dd>'+routeCount+' '+label('Positionen','positions','posiciones')+'</dd></dl><a href="https://adsb.lol/" target="_blank" rel="noopener">ADSB.lol · '+label('Datenquelle','data source','fuente de datos')+' ↗</a>';
-    renderDetails(html); selectedAircraft=p.icao24; renderAircraftTrack(p.icao24);
+    const html='<div class="aircraft-photo" id="aircraft-photo-'+escapeHtml(p.icao24||'unknown')+'"><div class="aircraft-photo-loading">'+label('Flugzeugfoto wird gesucht …','Looking up aircraft photo …','Buscando foto de la aeronave …')+'</div></div><div class="tag">ADSB.LOL · '+(p.military?label('MILITÄR · GLOBALER FEED','MILITARY · GLOBAL FEED','MILITAR · COBERTURA GLOBAL'):label('LIVE ADS-B','LIVE ADS-B','ADS-B EN DIRECTO'))+'</div><h3>'+escapeHtml((p.callsign||p.icao24||label('Flugzeug','Aircraft','Aeronave')).trim())+'</h3><div class="big-value">'+escapeHtml(p.onGround?label('Am Boden','On ground','En tierra'):label('In der Luft','Airborne','En vuelo'))+'</div><dl><dt>'+label('KENNUNG','ICAO24','ICAO24')+'</dt><dd>'+escapeHtml(p.icao24||'—')+'</dd><dt>'+label('REGISTRIERUNG','REGISTRATION','MATRÍCULA')+'</dt><dd>'+escapeHtml(p.registration||'—')+'</dd><dt>'+label('LAND','COUNTRY','PAÍS')+'</dt><dd>'+escapeHtml(p.country||'—')+'</dd><dt>'+label('FLUGZEUGTYP','AIRCRAFT TYPE','TIPO DE AERONAVE')+'</dt><dd>'+escapeHtml(p.aircraftType||'—')+'</dd><dt>'+label('BETREIBER','OPERATOR','OPERADOR')+'</dt><dd>'+escapeHtml(p.operator||'—')+'</dd><dt>'+label('FLUGHÖHE','ALTITUDE','ALTITUD')+'</dt><dd>'+altitude+'</dd><dt>'+label('GEOMETRISCHE HÖHE','GEOMETRIC ALTITUDE','ALTITUD GEOMÉTRICA')+'</dt><dd>'+optional(p.geometricAltitudeM===null?null:(p.geometricAltitudeM/1000).toFixed(2),' km')+'</dd><dt>'+label('GESCHWINDIGKEIT','SPEED','VELOCIDAD')+'</dt><dd>'+speed+'</dd><dt>'+label('KURSRICHTUNG','HEADING','RUMBO')+'</dt><dd>'+heading+'</dd><dt>'+label('STEIG-/SINKRATE','VERTICAL RATE','TASA VERTICAL')+'</dt><dd>'+climb+'</dd><dt>'+label('SQUAWK','SQUAWK','SQUAWK')+'</dt><dd>'+optional(p.squawk)+'</dd><dt>'+label('NOTFALLSTATUS','EMERGENCY','EMERGENCIA')+'</dt><dd>'+escapeHtml(emergency||unavailable)+'</dd><dt>'+label('MELDUNGEN','MESSAGES','MENSAJES')+'</dt><dd>'+optional(p.messages)+'</dd><dt>'+label('SIGNALSTÄRKE','SIGNAL STRENGTH','SEÑAL')+'</dt><dd>'+optional(p.signalDbfs,' dBFS')+'</dd><dt>'+label('LETZTES SIGNAL','LAST CONTACT','ÚLTIMO CONTACTO')+'</dt><dd>'+escapeHtml(seen)+'</dd><dt>'+label('VERLAUF IN DIESER SITZUNG','SESSION TRACK','RECORRIDO DE SESIÓN')+'</dt><dd>'+routeCount+' '+label('Positionen','positions','posiciones')+'</dd></dl><a href="https://adsb.lol/" target="_blank" rel="noopener">ADSB.lol · '+label('Datenquelle','data source','fuente de datos')+' ↗</a>';
+    renderDetails(html); selectedAircraft=p.icao24; renderAircraftTrack(p.icao24); loadAircraftPhoto(p);
   } else if (p.kind === 'iss') {
     const html = `<div class="tag">ORBITAL · LIVE POSITION</div><h3>Internationale Raumstation</h3><div class="big-value">ISS</div><dl><dt>BREITENGRAD</dt><dd>${Number(p.latitude).toFixed(3)}°</dd><dt>LÄNGENGRAD</dt><dd>${Number(p.longitude).toFixed(3)}°</dd><dt>HÖHE</dt><dd>${Number(p.altitude).toFixed(1)} km</dd><dt>GESCHWINDIGKEIT</dt><dd>${Number(p.velocity).toFixed(0)} km/h</dd></dl><a href="https://wheretheiss.at/w/developer" target="_blank" rel="noopener">ISS-Datenquelle öffnen ↗</a>`;
     renderDetails(html);
