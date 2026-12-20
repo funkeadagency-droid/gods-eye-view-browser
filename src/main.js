@@ -22,7 +22,7 @@ app.innerHTML = `
       <div class="panel-footer"><span class="pulse"></span> DATENQUELLEN DIREKT ABGEFRAGT</div>
     </aside>
     <section id="detail-sheet" class="detail-sheet" aria-live="polite"><div class="sheet-handle"></div><div class="sheet-heading"><span>EREIGNISDETAILS</span><button id="close-detail" type="button" aria-label="Details schließen">×</button></div><div id="mobile-details" class="details empty">Wähle ein Ereignis aus.</div></section>
-    <section class="map-wrap"><div id="globe"></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht">⌂</button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div class="quake-legend"><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
+    <section class="map-wrap"><div id="globe"></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht">⌂</button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
   </main>
   <footer class="statusbar"><span id="status">Initialisiere Globus …</span><span id="updated">Warte auf Daten</span><span>BUILD 0.2.0</span></footer>
 `;
@@ -153,7 +153,9 @@ panelToggle.addEventListener('click', () => {
   panelToggle.setAttribute('aria-label', isOpen ? 'Seitenleiste schließen' : 'Seitenleiste öffnen');
   panelToggle.textContent = isOpen ? '×' : '☰';
 });
-$('toggle-quakes').addEventListener('change', e => { if (map.getSource('earthquakes')) map.getSource('earthquakes').setData({ type:'FeatureCollection', features:e.target.checked ? quakeFeatures : [] }); });
+function syncQuakeLegend() { $('quake-legend').hidden = !$('toggle-quakes').checked; }
+syncQuakeLegend();
+$('toggle-quakes').addEventListener('change', e => { if (map.getSource('earthquakes')) map.getSource('earthquakes').setData({ type:'FeatureCollection', features:e.target.checked ? quakeFeatures : [] }); syncQuakeLegend(); });
 $('toggle-iss').addEventListener('change', e => { if (map.getSource('iss')) map.getSource('iss').setData({ type:'FeatureCollection', features:e.target.checked && issFeature ? [issFeature] : [] }); });
 $('home-btn').addEventListener('click', () => map.flyTo({ center:[12,24], zoom:1.15, pitch:0, bearing:0, duration:1200 }));
 $('zoom-in').addEventListener('click', () => map.zoomIn({ duration:250 }));
