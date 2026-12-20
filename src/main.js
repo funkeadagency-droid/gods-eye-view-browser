@@ -13,15 +13,17 @@ app.innerHTML = `
     <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="false" aria-label="Seitenleiste öffnen">☰</button>
     <aside class="panel" id="side-panel">
       <div class="panel-heading"><span data-i18n="overview">GLOBALE ÜBERSICHT</span><span class="muted">01 / 04</span></div>
-      <div class="metric-grid"><div class="metric"><b id="quake-count">—</b><small data-i18n="quakes24">ERDBEBEN · 24H</small></div><div class="metric"><b id="iss-state">—</b><small data-i18n="issStatus">ISS-STATUS</small></div></div>
       <div class="section-title"><span data-i18n="layers">DATENEBENEN</span> <span class="layer-count">04</span></div>
-      <div class="filter-panel"><label><span data-i18n="quakePeriod">ERDBEBEN-ZEITRAUM</span><select id="quake-period" aria-label="Erdbeben-Zeitraum"><option value="all_day">24 Stunden</option><option value="all_week">7 Tage</option><option value="all_month">30 Tage</option></select></label><label><span data-i18n="minMagnitude">MINDEST-MAGNITUDE</span><select id="quake-min-mag" aria-label="Mindest-Magnitude"><option value="0">Alle</option><option value="2">M 2+</option><option value="3">M 3+</option><option value="4">M 4+</option><option value="5">M 5+</option></select></label></div>
       <div class="layer-group-title" data-i18n="naturalEvents">NATUREREIGNISSE</div>
-      <label class="layer"><span class="layer-icon quake">✳</span><span><b data-i18n="earthquakes">Erdbeben</b><small data-i18n="last24">USGS · letzte 24 Stunden</small><small id="quake-source-status" class="source-status">Warte auf Daten</small></span><input id="toggle-quakes" type="checkbox" checked></label>
-      <label class="layer"><span class="layer-icon fire">♨</span><span><b data-i18n="wildfires">Waldbrände</b><small id="wildfire-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-fires" type="checkbox"></label>
-      <label class="layer"><span class="layer-icon volcano">▲</span><span><b data-i18n="volcanoes">Vulkane</b><small id="volcano-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-volcanoes" type="checkbox"></label>
+      <label class="layer"><span class="layer-icon quake">✳</span><span><b data-i18n="earthquakes">Erdbeben</b><small id="quake-period-label">USGS · letzte 24 Stunden</small></span><input id="toggle-quakes" type="checkbox" checked></label>
+      <section id="quake-insight" class="layer-insight" hidden><div class="insight-head"><strong id="quake-summary-count">—</strong><span id="quake-summary-period">24 Stunden</span></div><div class="filter-panel"><label><span data-i18n="timeRange">ZEITRAUM</span><select id="quake-period" aria-label="Erdbeben-Zeitraum"><option value="all_day">24 Stunden</option><option value="all_week">7 Tage</option><option value="all_month">30 Tage</option></select></label><label><span data-i18n="minMagnitude">MINDEST-MAGNITUDE</span><select id="quake-min-mag" aria-label="Mindest-Magnitude"><option value="0">Alle</option><option value="2">M 2+</option><option value="3">M 3+</option><option value="4">M 4+</option><option value="5">M 5+</option></select></label></div><small id="quake-source-status" class="source-status">Warte auf Daten</small><div id="quake-event-list" class="event-list"></div></section>
+      <label class="layer"><span class="layer-icon fire">♨</span><span><b data-i18n="wildfires">Waldbrände</b><small id="wildfire-status">NASA EONET · Zeitfilter verfügbar</small></span><input id="toggle-fires" type="checkbox"></label>
+      <section id="wildfire-insight" class="layer-insight" hidden><div class="insight-head"><strong id="wildfire-summary-count">—</strong><span data-i18n="eventsInPeriod">Ereignisse im Zeitraum</span></div><label class="single-filter"><span data-i18n="timeRange">ZEITRAUM</span><select id="wildfire-period"><option value="1">24 Stunden</option><option value="7" selected>7 Tage</option><option value="30">30 Tage</option></select></label><small id="wildfire-source-status" class="source-status">NASA EONET · Warte auf Daten</small><div id="wildfire-event-list" class="event-list"></div></section>
+      <label class="layer"><span class="layer-icon volcano">▲</span><span><b data-i18n="volcanoes">Vulkane</b><small id="volcano-status">NASA EONET · Zeitfilter verfügbar</small></span><input id="toggle-volcanoes" type="checkbox"></label>
+      <section id="volcano-insight" class="layer-insight" hidden><div class="insight-head"><strong id="volcano-summary-count">—</strong><span data-i18n="eventsInPeriod">Ereignisse im Zeitraum</span></div><label class="single-filter"><span data-i18n="timeRange">ZEITRAUM</span><select id="volcano-period"><option value="1">24 Stunden</option><option value="7" selected>7 Tage</option><option value="30">30 Tage</option></select></label><small id="volcano-source-status" class="source-status">NASA EONET · Warte auf Daten</small><div id="volcano-event-list" class="event-list"></div></section>
       <div class="layer-group-title" data-i18n="space">WELTRAUM</div>
-      <label class="layer"><span class="layer-icon orbit">⌁</span><span><b data-i18n="spaceStation">Internationale Raumstation</b><small data-i18n="currentPosition">ISS · aktuelle Position</small><small id="iss-source-status" class="source-status">Warte auf Daten</small></span><input id="toggle-iss" type="checkbox" checked></label>
+      <label class="layer"><span class="layer-icon orbit">⌁</span><span><b data-i18n="spaceStation">Internationale Raumstation</b><small data-i18n="currentPosition">ISS · aktuelle Position</small></span><input id="toggle-iss" type="checkbox" checked></label>
+      <section id="iss-insight" class="layer-insight" hidden><div class="insight-head"><strong data-i18n="livePosition">LIVE-POSITION</strong><span id="iss-source-status" class="source-status">Warte auf Daten</span></div><div class="iss-readout"><div><small data-i18n="latitude">BREITENGRAD</small><b id="iss-latitude">—</b></div><div><small data-i18n="longitude">LÄNGENGRAD</small><b id="iss-longitude">—</b></div><div><small data-i18n="altitude">HÖHE</small><b id="iss-altitude">—</b></div><div><small data-i18n="velocity">GESCHWINDIGKEIT</small><b id="iss-velocity">—</b></div></div></section>
       
       
       <div class="section-title" data-i18n="selectedObject">AUSGEWÄHLTES OBJEKT</div>
@@ -37,17 +39,20 @@ app.innerHTML = `
 const $ = id => document.getElementById(id);
 const setStatus = message => { $('status').textContent = message; };
 const UI_TEXT = {
-de:{overview:'GLOBALE ÜBERSICHT',quakes24:'ERDBEBEN · 24H',issStatus:'ISS-STATUS',layers:'DATENEBENEN',earthquakes:'Erdbeben',last24:'USGS · letzte 24 Stunden',spaceStation:'Internationale Raumstation',currentPosition:'ISS · aktuelle Position',wildfires:'Waldbrände',volcanoes:'Vulkane',selectedObject:'AUSGEWÄHLTES OBJEKT',selectMarker:'Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.',sourcesLive:'DATENQUELLEN DIREKT ABGEFRAGT',eventDetails:'EREIGNISDETAILS',selectEvent:'Wähle ein Ereignis aus.',searchPlaceholder:'Ort, Stadt oder Koordinaten suchen',search:'SUCHEN',quakePeriod:'ERDBEBEN-ZEITRAUM',minMagnitude:'MINDEST-MAGNITUDE',uiLabel:'OBERFLÄCHE',mapLabel:'KARTENSPRACHE',resetNorth:'Nach Norden ausrichten',naturalEvents:'NATUREREIGNISSE',space:'WELTRAUM'},
-en:{overview:'GLOBAL OVERVIEW',quakes24:'EARTHQUAKES · 24H',issStatus:'ISS STATUS',layers:'DATA LAYERS',earthquakes:'Earthquakes',last24:'USGS · last 24 hours',spaceStation:'International Space Station',currentPosition:'ISS · current position',wildfires:'Wildfires',volcanoes:'Volcanoes',selectedObject:'SELECTED OBJECT',selectMarker:'Select a marker on the globe to view available information.',sourcesLive:'DATA SOURCES QUERIED DIRECTLY',eventDetails:'EVENT DETAILS',selectEvent:'Select an event.',searchPlaceholder:'Search place, city or coordinates',search:'SEARCH',quakePeriod:'EARTHQUAKE PERIOD',minMagnitude:'MINIMUM MAGNITUDE',uiLabel:'INTERFACE',mapLabel:'MAP LABELS',resetNorth:'Align to north',naturalEvents:'NATURAL EVENTS',space:'SPACE'},
-es:{overview:'VISTA GLOBAL',quakes24:'TERREMOTOS · 24 H',issStatus:'ESTADO DE LA EEI',layers:'CAPAS DE DATOS',earthquakes:'Terremotos',last24:'USGS · últimas 24 horas',spaceStation:'Estación Espacial Internacional',currentPosition:'EEI · posición actual',wildfires:'Incendios forestales',volcanoes:'Volcanes',selectedObject:'OBJETO SELECCIONADO',selectMarker:'Selecciona un marcador del globo para ver la información disponible.',sourcesLive:'FUENTES DE DATOS CONSULTADAS DIRECTAMENTE',eventDetails:'DETALLES DEL EVENTO',selectEvent:'Selecciona un evento.',searchPlaceholder:'Buscar lugar, ciudad o coordenadas',search:'BUSCAR',quakePeriod:'PERÍODO DE TERREMOTOS',minMagnitude:'MAGNITUD MÍNIMA',uiLabel:'INTERFAZ',mapLabel:'IDIOMA DEL MAPA',resetNorth:'Orientar hacia el norte',naturalEvents:'FENÓMENOS NATURALES',space:'ESPACIO'}
+de:{overview:'GLOBALE ÜBERSICHT',quakes24:'ERDBEBEN · 24H',issStatus:'ISS-STATUS',layers:'DATENEBENEN',earthquakes:'Erdbeben',last24:'USGS · letzte 24 Stunden',spaceStation:'Internationale Raumstation',currentPosition:'ISS · aktuelle Position',wildfires:'Waldbrände',volcanoes:'Vulkane',selectedObject:'AUSGEWÄHLTES OBJEKT',selectMarker:'Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.',sourcesLive:'DATENQUELLEN DIREKT ABGEFRAGT',eventDetails:'EREIGNISDETAILS',selectEvent:'Wähle ein Ereignis aus.',searchPlaceholder:'Ort, Stadt oder Koordinaten suchen',search:'SUCHEN',quakePeriod:'ERDBEBEN-ZEITRAUM',minMagnitude:'MINDEST-MAGNITUDE',uiLabel:'OBERFLÄCHE',mapLabel:'KARTENSPRACHE',resetNorth:'Nach Norden ausrichten',naturalEvents:'NATUREREIGNISSE',space:'WELTRAUM',timeRange:'ZEITRAUM',eventsInPeriod:'EREIGNISSE IM ZEITRAUM',livePosition:'LIVE-POSITION',latitude:'BREITENGRAD',longitude:'LÄNGENGRAD',altitude:'HÖHE',velocity:'GESCHWINDIGKEIT'},
+en:{overview:'GLOBAL OVERVIEW',quakes24:'EARTHQUAKES · 24H',issStatus:'ISS STATUS',layers:'DATA LAYERS',earthquakes:'Earthquakes',last24:'USGS · last 24 hours',spaceStation:'International Space Station',currentPosition:'ISS · current position',wildfires:'Wildfires',volcanoes:'Volcanoes',selectedObject:'SELECTED OBJECT',selectMarker:'Select a marker on the globe to view available information.',sourcesLive:'DATA SOURCES QUERIED DIRECTLY',eventDetails:'EVENT DETAILS',selectEvent:'Select an event.',searchPlaceholder:'Search place, city or coordinates',search:'SEARCH',quakePeriod:'EARTHQUAKE PERIOD',minMagnitude:'MINIMUM MAGNITUDE',uiLabel:'INTERFACE',mapLabel:'MAP LABELS',resetNorth:'Align to north',naturalEvents:'NATURAL EVENTS',space:'SPACE',timeRange:'TIME RANGE',eventsInPeriod:'EVENTS IN PERIOD',livePosition:'LIVE POSITION',latitude:'LATITUDE',longitude:'LONGITUDE',altitude:'ALTITUDE',velocity:'VELOCITY'},
+es:{overview:'VISTA GLOBAL',quakes24:'TERREMOTOS · 24 H',issStatus:'ESTADO DE LA EEI',layers:'CAPAS DE DATOS',earthquakes:'Terremotos',last24:'USGS · últimas 24 horas',spaceStation:'Estación Espacial Internacional',currentPosition:'EEI · posición actual',wildfires:'Incendios forestales',volcanoes:'Volcanes',selectedObject:'OBJETO SELECCIONADO',selectMarker:'Selecciona un marcador del globo para ver la información disponible.',sourcesLive:'FUENTES DE DATOS CONSULTADAS DIRECTAMENTE',eventDetails:'DETALLES DEL EVENTO',selectEvent:'Selecciona un evento.',searchPlaceholder:'Buscar lugar, ciudad o coordenadas',search:'BUSCAR',quakePeriod:'PERÍODO DE TERREMOTOS',minMagnitude:'MAGNITUD MÍNIMA',uiLabel:'INTERFAZ',mapLabel:'IDIOMA DEL MAPA',resetNorth:'Orientar hacia el norte',naturalEvents:'FENÓMENOS NATURALES',space:'ESPACIO',timeRange:'PERÍODO',eventsInPeriod:'EVENTOS EN EL PERÍODO',livePosition:'POSICIÓN EN DIRECTO',latitude:'LATITUD',longitude:'LONGITUD',altitude:'ALTITUD',velocity:'VELOCIDAD'}
 };
 const uiLanguageSelect = $('ui-language');
 const languageSelect = $('map-language');
 function applyUiLanguage(language){const d=UI_TEXT[language]||UI_TEXT.de;document.documentElement.lang=language;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(d[k])el.textContent=d[k];});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const k=el.dataset.i18nPlaceholder;if(d[k])el.placeholder=d[k];});document.querySelectorAll('[data-i18n-title]').forEach(el=>{const k=el.dataset.i18nTitle;if(d[k])el.title=d[k];});document.querySelector('label[for="ui-language"]').textContent=d.uiLabel;document.querySelector('label[for="map-language"]').textContent=d.mapLabel;
-      const periodOptions=$('quake-period')?.options;
-      if(periodOptions){const labels=language==='en'?['24 hours','7 days','30 days']:language==='es'?['24 horas','7 días','30 días']:['24 Stunden','7 Tage','30 Tage'];Array.from(periodOptions).forEach((option,index)=>option.textContent=labels[index]);}
+      const periodLabels=language==='en'?['24 hours','7 days','30 days']:language==='es'?['24 horas','7 días','30 días']:['24 Stunden','7 Tage','30 Tage'];
+      document.querySelectorAll('#quake-period,.single-filter select').forEach(select=>Array.from(select.options).forEach((option,index)=>option.textContent=periodLabels[index]));
       const magnitudeOptions=$('quake-min-mag')?.options;
       if(magnitudeOptions&&magnitudeOptions[0])magnitudeOptions[0].textContent=language==='en'?'All':language==='es'?'Todos':'Alle';
+      if(quakeTotalFeatures.length)applyQuakeFilters();
+      if(wildfireFeatures.length)renderEventList('wildfire-event-list',wildfireFeatures,'wildfires');
+      if(volcanoFeatures.length)renderEventList('volcano-event-list',volcanoFeatures,'volcanoes');
       localStorage.setItem('gods-eye-ui-language',language);}
 const savedUiLanguage=localStorage.getItem('gods-eye-ui-language');if(['de','en','es'].includes(savedUiLanguage))uiLanguageSelect.value=savedUiLanguage;applyUiLanguage(uiLanguageSelect.value);uiLanguageSelect.addEventListener('change',()=>applyUiLanguage(uiLanguageSelect.value));
 const stamp = () => $('updated').textContent = 'AKTUALISIERT ' + new Date().toLocaleTimeString('de-DE');
@@ -73,6 +78,11 @@ function syncLayer(layerKey) {
   const source = map.getSource(layer.source);
   if (source) source.setData({ type: 'FeatureCollection', features: enabled ? layer.features() : [] });
   if (layer.legend) $(layer.legend).hidden = !enabled;
+  const insightId={earthquakes:'quake-insight',iss:'iss-insight',wildfires:'wildfire-insight',volcanoes:'volcano-insight'}[layerKey];
+  if(insightId)$(insightId).hidden=!enabled;
+  if(layerKey==='earthquakes')renderEventList('quake-event-list',quakeFeatures,'earthquakes');
+  if(layerKey==='wildfires')renderEventList('wildfire-event-list',wildfireFeatures,'wildfires');
+  if(layerKey==='volcanoes')renderEventList('volcano-event-list',volcanoFeatures,'volcanoes');
   syncLegendPositions();
 }
 function syncLegendPositions() {
@@ -83,19 +93,35 @@ function syncLegendPositions() {
     offset += legend.offsetHeight + 8;
   }
 }
-function setLayerStatus(id, count, label) {
-  const language = uiLanguageSelect.value;
-  const empty = language === 'en' ? 'no active events' : language === 'es' ? 'sin eventos activos' : 'keine aktiven Ereignisse';
-  $(id).textContent = count ? label + ' · ' + count : label + ' · ' + empty;
+function periodName(days) {
+  const lang=uiLanguageSelect.value;
+  return days===1?(lang==='en'?'24 hours':lang==='es'?'24 horas':'24 Stunden'):days===7?(lang==='en'?'7 days':lang==='es'?'7 días':'7 Tage'):(lang==='en'?'30 days':lang==='es'?'30 días':'30 Tage');
+}
+function renderEventList(id,features,layerKey) {
+  const container=$(id);if(!container)return;
+  const lang=uiLanguageSelect.value;
+  if(!features.length){container.innerHTML='<div class="event-empty">'+(lang==='en'?'No events in this period':lang==='es'?'No hay eventos en este período':'Keine Ereignisse in diesem Zeitraum')+'</div>';return;}
+  container.innerHTML=features.slice(0,8).map((feature,index)=>{
+    const p=feature.properties||{};
+    const title=layerKey==='earthquakes'?'M '+Number(p.mag).toFixed(1)+' · '+(p.place||'Erdbeben'):(p.title||'Ereignis');
+    const date=p.time?new Date(p.time):p.date?new Date(p.date):null;
+    const when=date&&!Number.isNaN(date.getTime())?date.toLocaleString(lang==='en'?'en-US':lang==='es'?'es-ES':'de-DE',{dateStyle:'short',timeStyle:'short'}):'';
+    const state=p.eventStatus?(p.eventStatus==='open'?(lang==='en'?'Active':lang==='es'?'Activo':'Aktiv'):(lang==='en'?'Ended':lang==='es'?'Finalizado':'Beendet')):'';
+    return '<button type="button" class="event-item" data-event-layer="'+layerKey+'" data-event-index="'+index+'"><span>'+escapeHtml(title)+'</span><small>'+escapeHtml([when,state].filter(Boolean).join(' · '))+'</small></button>';
+  }).join('')+(features.length>8?'<small class="event-more">+'+(features.length-8)+' '+(lang==='en'?'more events':lang==='es'?'eventos más':'weitere Ereignisse')+'</small>':'');
 }
 function applyQuakeFilters() {
-  const minimum = Number($('quake-min-mag').value || 0);
-  const filtered = quakeTotalFeatures.filter(feature => Number(feature.properties.mag) >= minimum);
-  quakeFeatures = filtered;
-  if (map.getSource('earthquakes')) map.getSource('earthquakes').setData({ type:'FeatureCollection', features:$('toggle-quakes').checked ? filtered : [] });
-  $('quake-count').textContent = filtered.length.toLocaleString(uiLanguageSelect.value === 'en' ? 'en-US' : uiLanguageSelect.value === 'es' ? 'es-ES' : 'de-DE');
-  const label = uiLanguageSelect.value === 'en' ? 'visible earthquakes' : uiLanguageSelect.value === 'es' ? 'terremotos visibles' : 'sichtbare Erdbeben';
-  setStatus(filtered.length + ' ' + label + ' · USGS');
+  const minimum=Number($('quake-min-mag').value||0);
+  quakeFeatures=quakeTotalFeatures.filter(feature=>Number(feature.properties.mag)>=minimum);
+  if(map.getSource('earthquakes'))map.getSource('earthquakes').setData({type:'FeatureCollection',features:$('toggle-quakes').checked?quakeFeatures:[]});
+  const lang=uiLanguageSelect.value,period=$('quake-period').value;
+  const label=period==='all_week'?periodName(7):period==='all_month'?periodName(30):periodName(1);
+  const count=quakeFeatures.length.toLocaleString(lang==='en'?'en-US':lang==='es'?'es-ES':'de-DE');
+  $('quake-summary-count').textContent=count+' '+(lang==='en'?'earthquakes':lang==='es'?'terremotos':'Erdbeben');
+  $('quake-summary-period').textContent=label;
+  $('quake-period-label').textContent=(lang==='en'?'USGS · last ':lang==='es'?'USGS · últimos ':'USGS · letzte ')+label;
+  $('quake-source-status').textContent=(lang==='en'?'USGS · updated ':lang==='es'?'USGS · actualizado ':'USGS · aktualisiert ')+new Date().toLocaleTimeString();
+  renderEventList('quake-event-list',quakeFeatures,'earthquakes');
 }
 
 const map = new maplibregl.Map({
@@ -153,6 +179,7 @@ map.on('load', () => {
   map.addLayer({ id: 'iss-label', type: 'symbol', source: 'iss', layout: { 'text-field': 'ISS', 'text-font': ['Open Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.4] }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#000000', 'text-halo-width': 1.5 } });
   applyMapLanguage(languageSelect.value);
   syncLayer('earthquakes');
+  syncLayer('iss');
   setStatus('Globus bereit · OpenFreeMap verbunden');
   loadQuakes();
   loadIss();
@@ -181,7 +208,8 @@ function showDetails(feature) {
     renderDetails(html);
   } else if (p.kind === 'eonet') {
     const kindLabel = p.category === 'wildfires' ? 'WALDBRAND' : 'VULKANISCHE AKTIVITÄT';
-    const html = `<div class="tag">NASA EONET · ${kindLabel}</div><h3>${escapeHtml(p.title || 'Ereignis')}</h3><div class="big-value">${p.category === 'wildfires' ? 'FIRE' : 'VOLCANO'}</div><dl><dt>KATEGORIE</dt><dd>${escapeHtml(p.categoryLabel || kindLabel)}</dd><dt>LETZTE MELDUNG</dt><dd>${escapeHtml(p.date ? new Date(p.date).toLocaleString(uiLanguageSelect.value==='en'?'en-US':uiLanguageSelect.value==='es'?'es-ES':'de-DE') : 'Unbekannt')}</dd><dt>STATUS</dt><dd>Offenes Ereignis</dd></dl><a href="${safeUrl(p.url)}" target="_blank" rel="noopener">NASA-Ereignis öffnen ↗</a>`;
+    const eventState=p.eventStatus==='closed'?(uiLanguageSelect.value==='en'?'Ended':uiLanguageSelect.value==='es'?'Finalizado':'Beendet'):(uiLanguageSelect.value==='en'?'Active':uiLanguageSelect.value==='es'?'Activo':'Aktiv');
+    const html = `<div class="tag">NASA EONET · ${kindLabel}</div><h3>${escapeHtml(p.title || 'Ereignis')}</h3><div class="big-value">${p.category === 'wildfires' ? 'FIRE' : 'VOLCANO'}</div><dl><dt>KATEGORIE</dt><dd>${escapeHtml(p.categoryLabel || kindLabel)}</dd><dt>LETZTE MELDUNG</dt><dd>${escapeHtml(p.date ? new Date(p.date).toLocaleString(uiLanguageSelect.value==='en'?'en-US':uiLanguageSelect.value==='es'?'es-ES':'de-DE') : 'Unbekannt')}</dd><dt>STATUS</dt><dd>${eventState}</dd></dl><a href="${safeUrl(p.url)}" target="_blank" rel="noopener">NASA-Ereignis öffnen ↗</a>`;
     renderDetails(html);
   } else if (p.kind === 'iss') {
     const html = `<div class="tag">ORBITAL · LIVE POSITION</div><h3>Internationale Raumstation</h3><div class="big-value">ISS</div><dl><dt>BREITENGRAD</dt><dd>${Number(p.latitude).toFixed(3)}°</dd><dt>LÄNGENGRAD</dt><dd>${Number(p.longitude).toFixed(3)}°</dd><dt>HÖHE</dt><dd>${Number(p.altitude).toFixed(1)} km</dd><dt>GESCHWINDIGKEIT</dt><dd>${Number(p.velocity).toFixed(0)} km/h</dd></dl><a href="https://wheretheiss.at/w/developer" target="_blank" rel="noopener">ISS-Datenquelle öffnen ↗</a>`;
@@ -231,7 +259,8 @@ async function loadEonetCategory(category) {
   $(statusId).textContent = uiLanguageSelect.value === 'en' ? 'NASA EONET · loading …' : uiLanguageSelect.value === 'es' ? 'NASA EONET · cargando …' : 'NASA EONET · lade …';
   try {
     const endpoint = new URL('https://eonet.gsfc.nasa.gov/api/v3/events');
-    endpoint.search = new URLSearchParams({ status: 'open', category, limit: '200' });
+    const period=Number($(category==='wildfires'?'wildfire-period':'volcano-period').value||7);
+    endpoint.search = new URLSearchParams({ status: 'all', category, days: String(period), limit: '200' });
     const response = await fetch(endpoint, { cache: 'no-store' });
     if (!response.ok) throw new Error('EONET HTTP ' + response.status);
     const data = await response.json();
@@ -243,13 +272,16 @@ async function loadEonetCategory(category) {
       return {
         type: 'Feature',
         geometry: { type: 'Point', coordinates: coords },
-        properties: { kind: 'eonet', category, title: event.title, categoryLabel: categoryInfo.title || category, date: geometry.date, url: event.sources?.[0]?.url || 'https://eonet.gsfc.nasa.gov/', eventId: event.id }
+        properties: { kind: 'eonet', category, title: event.title, categoryLabel: categoryInfo.title || category, date: geometry.date, eventStatus: event.closed ? 'closed' : 'open', url: event.sources?.[0]?.url || 'https://eonet.gsfc.nasa.gov/', eventId: event.id }
       };
     }).filter(Boolean);
     if (category === 'wildfires') wildfireFeatures = events;
     else volcanoFeatures = events;
     syncLayer(layerKey);
-    setLayerStatus(statusId, events.length, 'NASA EONET');
+    const key=category==='wildfires'?'wildfire':'volcano',lang=uiLanguageSelect.value;
+    $(key+'-summary-count').textContent=events.length.toLocaleString(lang==='en'?'en-US':lang==='es'?'es-ES':'de-DE')+' '+(lang==='en'?'events':lang==='es'?'eventos':'Ereignisse');
+    $(statusId).textContent=(lang==='en'?'NASA EONET · updated ':lang==='es'?'NASA EONET · actualizado ':'NASA EONET · aktualisiert ')+new Date().toLocaleTimeString();
+    renderEventList(key+'-event-list',events,category);
     stamp();
   } catch (error) {
     $(statusId).textContent = uiLanguageSelect.value === 'en' ? 'Source unavailable' : uiLanguageSelect.value === 'es' ? 'Fuente no disponible' : 'Datenquelle nicht erreichbar';
@@ -264,12 +296,15 @@ async function loadIss() {
     const p = await response.json();
     issFeature = { type: 'Feature', geometry: { type: 'Point', coordinates: [p.longitude, p.latitude] }, properties: { kind: 'iss', latitude: p.latitude, longitude: p.longitude, altitude: p.altitude, velocity: p.velocity } };
     if (map.getSource('iss')) map.getSource('iss').setData({ type: 'FeatureCollection', features: $('toggle-iss').checked ? [issFeature] : [] });
-    $('iss-state').textContent = 'LIVE';
-    $('iss-source-status').textContent = (uiLanguageSelect.value === 'en' ? 'Updated ' : uiLanguageSelect.value === 'es' ? 'Actualizado ' : 'Aktualisiert ') + new Date().toLocaleTimeString();
+    const lang=uiLanguageSelect.value;
+    $('iss-source-status').textContent=(lang==='en'?'LIVE · updated ':lang==='es'?'EN VIVO · actualizado ':'LIVE · aktualisiert ')+new Date().toLocaleTimeString();
+    $('iss-latitude').textContent=Number(p.latitude).toFixed(3)+'°';
+    $('iss-longitude').textContent=Number(p.longitude).toFixed(3)+'°';
+    $('iss-altitude').textContent=Number(p.altitude).toFixed(1)+' km';
+    $('iss-velocity').textContent=Number(p.velocity).toFixed(0)+' km/h';
     stamp();
   } catch (error) {
-    $('iss-state').textContent = 'OFFLINE';
-    $('iss-source-status').textContent = uiLanguageSelect.value === 'en' ? 'Source unavailable' : uiLanguageSelect.value === 'es' ? 'Fuente no disponible' : 'Datenquelle nicht erreichbar';
+    $('iss-source-status').textContent=uiLanguageSelect.value==='en'?'OFFLINE · source unavailable':uiLanguageSelect.value==='es'?'SIN CONEXIÓN · fuente no disponible':'OFFLINE · Datenquelle nicht erreichbar';
     setStatus('ISS-Daten momentan nicht erreichbar');
   }
 }
@@ -299,6 +334,16 @@ $('quake-min-mag').addEventListener('change', applyQuakeFilters);
 $('toggle-iss').addEventListener('change', () => syncLayer('iss'));
 $('toggle-fires').addEventListener('change', () => syncLayer('wildfires'));
 $('toggle-volcanoes').addEventListener('change', () => syncLayer('volcanoes'));
+$('wildfire-period').addEventListener('change', () => loadEonetCategory('wildfires'));
+$('volcano-period').addEventListener('change', () => loadEonetCategory('volcanoes'));
+document.addEventListener('click', event => {
+  const button=event.target.closest('[data-event-layer]');if(!button)return;
+  const key=button.dataset.eventLayer,index=Number(button.dataset.eventIndex);
+  const features=key==='earthquakes'?quakeFeatures:key==='wildfires'?wildfireFeatures:volcanoFeatures;
+  const feature=features[index];if(!feature)return;
+  map.flyTo({center:feature.geometry.coordinates,zoom:Math.max(map.getZoom(),5),duration:1200});
+  showDetails(feature);
+});
 $('home-btn').addEventListener('click', () => map.flyTo({ center:[12,24], zoom:1.15, pitch:0, bearing:0, duration:1200 }));
 function updateCompass(){const rotor=$('compass-btn')?.querySelector('.compass-rotor');if(rotor)rotor.style.transform=`rotate(${-map.getBearing()}deg)`;}
 map.on('rotate', updateCompass);
