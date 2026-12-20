@@ -306,6 +306,45 @@ function updateShipCount(){
     $('ships-status').textContent=lang==='en'?'Open Waters AIS · live AIS':lang==='es'?'Open Waters AIS · AIS en directo':'Open Waters AIS · Live-AIS';
   }catch(error){console.warn('Ship count unavailable:',error);}
 }
+const shipPhotoCacheKey = name => 'gods-eye-ship-photo:' + name.toLowerCase().trim();
+async function loadShipPhoto(name, mmsi){
+  const key=shipPhotoCacheKey(name);
+  let photo=null;
+  try{
+    const cached=localStorage.getItem(key);
+    if(cached){
+      const entry=JSON.parse(cached);
+      if(entry&&Date.now()-entry.savedAt<7*24*60*60*1000)photo=entry.photo||null;
+    }
+  }catch{}
+  if(!photo){
+    try{
+      const url=new URL('https://commons.wikimedia.org/w/api.php');
+      url.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap "'+name+'"',gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'1000',format:'json',origin:'*'});
+      const response=await fetch(url,{headers:{'Accept':'application/json'},cache:'no-store'});
+      if(!response.ok)throw new Error('Wikimedia API HTTP '+response.status);
+      const data=await response.json();
+      const pages=Object.values(data.query?.pages||{});
+      const tokens=name.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(t=>t.length>2);
+      const ranked=pages.map(page=>{
+        const title=String(page.title||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ');
+        const matches=tokens.filter(t=>title.includes(t)).length;
+        return {page,matches,ratio:tokens.length?matches/tokens.length:0};
+      }).filter(x=>x.matches>0&&x.ratio>=0.5).sort((a,b)=>b.ratio-a.ratio||b.matches-a.matches);
+      const page=ranked[0]?.page, info=page?.imageinfo?.[0], meta=info?.extmetadata||{};
+      if(info?.thumburl||info?.url){
+        photo={src:info.thumburl||info.url,page:info.descriptionurl||info.url,title:page.title,artist:meta.Artist?.value||'',license:meta.LicenseShortName?.value||''};
+      }
+      localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),photo}));
+    }catch(error){console.warn('Ship photo lookup failed:',error);}
+  }
+  if(!photo)return;
+  const src=safeUrl(photo.src),link=safeUrl(photo.page);
+  if(src==='#'||link==='#')return;
+  const credit=[photo.artist,photo.license,'Wikimedia Commons'].filter(Boolean).join(' · ');
+  const markup='<a class="ship-photo-link" href="'+link+'" target="_blank" rel="noopener"><img class="ship-photo-image" src="'+src+'" alt="'+escapeHtml(name)+'" loading="lazy"><span>'+escapeHtml(credit)+' · '+(uiLanguageSelect.value==='en'?'View source ↗':uiLanguageSelect.value==='es'?'Ver fuente ↗':'Quelle öffnen ↗')+'</span></a>';
+  document.querySelectorAll('#ship-photo-'+mmsi).forEach(el=>{el.innerHTML=markup;});
+}
 async function showShipDetails(feature){
   const raw=feature.properties||{};
   const mmsi=String(raw.mmsi||feature.id||'');
@@ -315,7 +354,7 @@ async function showShipDetails(feature){
   const unavailable=label('Nicht verfügbar','Unavailable','No disponible');
   const val=(v,s='')=>v!==undefined&&v!==null&&v!==''?escapeHtml(String(v)+s):unavailable;
   const baseName=raw.name||label('Unbekanntes Schiff','Unknown vessel','Buque desconocido');
-  renderDetails('<div class="tag">OPEN WATERS AIS · LIVE AIS</div><h3>'+escapeHtml(baseName)+'</h3><div class="big-value">'+escapeHtml(mmsi)+'</div><div class="source-status">'+label('Lade Schiffsdaten …','Loading vessel details …','Cargando datos del buque …')+'</div>');
+  renderDetails('<div class="tag">OPEN WATERS AIS · LIVE AIS</div><h3>'+escapeHtml(baseName)+'</h3><div class="big-value">'+escapeHtml(mmsi)+'</div><div class="ship-photo" id="ship-photo-'+escapeHtml(mmsi)+'"><div class="aircraft-photo-loading">'+label('Schiffsfoto wird gesucht …','Looking up vessel photo …','Buscando foto del buque …')+'</div></div><div class="source-status">'+label('Lade Schiffsdaten …','Loading vessel details …','Cargando datos del buque …')+'</div>');
   let p={...raw};
   try{
     const response=await fetch('https://ais.openwaters.io/v1/vessels/'+encodeURIComponent(mmsi),{cache:'no-store'});
@@ -344,6 +383,7 @@ async function showShipDetails(feature){
   ];
   const html='<div class="tag">OPEN WATERS AIS · '+label('SCHIFFSVERKEHR','MARITIME TRAFFIC','TRÁFICO MARÍTIMO')+'</div><h3>'+escapeHtml(p.name||baseName)+'</h3><div class="big-value">'+escapeHtml(mmsi)+'</div><dl>'+rows.map(([k,v])=>'<dt>'+escapeHtml(k)+'</dt><dd>'+val(v)+'</dd>').join('')+'</dl><small class="aircraft-note">'+label('AIS-Positionen können verzögert oder unvollständig sein. Nicht für Navigation oder Sicherheitsentscheidungen verwenden.','AIS positions may be delayed or incomplete. Do not use for navigation or safety decisions.','Las posiciones AIS pueden estar retrasadas o incompletas. No usar para navegación ni seguridad.')+'</small><a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters AIS · '+label('Datenquelle öffnen','Open data source','Abrir fuente de datos')+' ↗</a>';
   renderDetails(html);
+  loadShipPhoto(String(p.name||baseName),mmsi);
 }
 function showDetails(feature) {
   const p = feature.properties || {};
