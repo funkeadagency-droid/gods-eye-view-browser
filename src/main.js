@@ -50,11 +50,9 @@ function applyUiLanguage(language){const d=UI_TEXT[language]||UI_TEXT.de;documen
       document.querySelectorAll('#quake-period,.single-filter select').forEach(select=>Array.from(select.options).forEach((option,index)=>option.textContent=periodLabels[index]));
       const magnitudeOptions=$('quake-min-mag')?.options;
       if(magnitudeOptions&&magnitudeOptions[0])magnitudeOptions[0].textContent=language==='en'?'All':language==='es'?'Todos':'Alle';
-      if(quakeTotalFeatures.length)applyQuakeFilters();
-      if(wildfireFeatures.length)renderEventList('wildfire-event-list',wildfireFeatures,'wildfires');
-      if(volcanoFeatures.length)renderEventList('volcano-event-list',volcanoFeatures,'volcanoes');
+
       localStorage.setItem('gods-eye-ui-language',language);}
-const savedUiLanguage=localStorage.getItem('gods-eye-ui-language');if(['de','en','es'].includes(savedUiLanguage))uiLanguageSelect.value=savedUiLanguage;applyUiLanguage(uiLanguageSelect.value);uiLanguageSelect.addEventListener('change',()=>applyUiLanguage(uiLanguageSelect.value));
+const savedUiLanguage=localStorage.getItem('gods-eye-ui-language');if(['de','en','es'].includes(savedUiLanguage))uiLanguageSelect.value=savedUiLanguage;applyUiLanguage(uiLanguageSelect.value);uiLanguageSelect.addEventListener('change',()=>{applyUiLanguage(uiLanguageSelect.value);if(quakeTotalFeatures.length)applyQuakeFilters();if(wildfireFeatures.length)renderEventList('wildfire-event-list',wildfireFeatures,'wildfires');if(volcanoFeatures.length)renderEventList('volcano-event-list',volcanoFeatures,'volcanoes');});
 const stamp = () => $('updated').textContent = 'AKTUALISIERT ' + new Date().toLocaleTimeString('de-DE');
 const sidePanel = $('side-panel');
 const panelToggle = $('panel-toggle');
