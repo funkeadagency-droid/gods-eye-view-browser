@@ -6,3 +6,28 @@
   .panel.is-open{transform:translateX(0)}
   .panel-toggle:has(+ .panel.is-open){left:min(82vw,310px);transform:translateX(-100%)}
 }
+
+/* Mobile interaction and viewport refinements */
+.quake-legend{position:absolute;left:16px;bottom:14px;z-index:2;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid #26394b;border-radius:4px;background:#091421eF;color:#b9c9d8;font-size:10px;box-shadow:0 4px 18px #0005;pointer-events:none}
+.quake-legend strong{margin-bottom:2px;color:#91a7bb;font-size:8px;letter-spacing:1.2px}
+.quake-legend span{display:flex;align-items:center;gap:8px}
+.legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #ffffffaa}
+.legend-dot.low{background:#55d6c2}.legend-dot.medium{background:#ffb454}.legend-dot.high{background:#ff5d58}
+.detail-sheet{display:none}
+@media(max-width:700px){
+  body{height:100dvh;min-height:0}
+  .workspace{height:calc(100dvh - 86px);min-height:0}
+  .panel{width:min(82vw,310px);max-width:310px}
+  .detail-sheet.is-visible{display:block;position:fixed;z-index:8;left:9px;right:9px;bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);max-height:min(52dvh,430px);overflow:auto;padding:8px 16px 18px;border:1px solid #294156;border-radius:14px;background:#0a1523f5;box-shadow:0 -8px 36px #000a;animation:sheet-rise .22s ease-out}
+  .sheet-handle{width:38px;height:4px;margin:2px auto 10px;border-radius:5px;background:#526a80}
+  .sheet-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#91a7bb;font-size:9px;font-weight:700;letter-spacing:1.4px}
+  .sheet-heading button{width:30px;height:30px;border:1px solid #30475c;border-radius:5px;background:#132235;color:#dce7f3;font-size:20px;line-height:1}
+  .detail-sheet .details h3{font-size:14px}
+  .detail-sheet .big-value{font-size:25px;margin:8px 0}
+  .detail-sheet .details dl{grid-template-columns:1fr 1fr;gap:8px}
+  .detail-sheet .details dd{font-size:11px}
+  .quake-legend{left:10px;bottom:10px;padding:8px 10px;gap:4px;font-size:9px}
+  .quake-legend strong{font-size:7px}
+  .map-caption{display:none}
+}
+@keyframes sheet-rise{from{transform:translateY(24px);opacity:.5}to{transform:translateY(0);opacity:1}}
