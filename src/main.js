@@ -14,15 +14,19 @@ app.innerHTML = `
     <aside class="panel" id="side-panel">
       <div class="panel-heading"><span>GLOBALE ÜBERSICHT</span><span class="muted">01 / 04</span></div>
       <div class="metric-grid"><div class="metric"><b id="quake-count">—</b><small>ERDBEBEN · 24H</small></div><div class="metric"><b id="iss-state">—</b><small>ISS-STATUS</small></div></div>
-      <div class="section-title">DATENEBENEN</div>
+      <div class="section-title">DATENEBENEN <span class="layer-count">05</span></div>
       <label class="layer"><span class="layer-icon quake">✳</span><span><b>Erdbeben</b><small>USGS · letzte 24 Stunden</small></span><input id="toggle-quakes" type="checkbox" checked></label>
       <label class="layer"><span class="layer-icon orbit">⌁</span><span><b>Internationale Raumstation</b><small>ISS · aktuelle Position</small></span><input id="toggle-iss" type="checkbox" checked></label>
+      <label class="layer"><span class="layer-icon fire">♨</span><span><b>Waldbrände</b><small id="wildfire-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-fires" type="checkbox"></label>
+      <label class="layer"><span class="layer-icon volcano">▲</span><span><b>Vulkane</b><small id="volcano-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-volcanoes" type="checkbox"></label>
+      <div id="fire-legend" class="data-legend" hidden><strong>WALDBRÄNDE</strong><span><i class="legend-dot fire-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div>
+      <div id="volcano-legend" class="data-legend" hidden><strong>VULKANISCHE AKTIVITÄT</strong><span><i class="legend-dot volcano-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div>
       <div class="section-title">AUSGEWÄHLTES OBJEKT</div>
       <div id="details" class="details empty">Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.</div>
       <div class="panel-footer"><span class="pulse"></span> DATENQUELLEN DIREKT ABGEFRAGT</div>
     </aside>
     <section id="detail-sheet" class="detail-sheet" aria-live="polite"><div class="sheet-handle"></div><div class="sheet-heading"><span>EREIGNISDETAILS</span><button id="close-detail" type="button" aria-label="Details schließen">×</button></div><div id="mobile-details" class="details empty">Wähle ein Ereignis aus.</div></section>
-    <section class="map-wrap"><div id="globe"></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht">⌂</button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
+    <section class="map-wrap"><div id="globe"></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht">⌂</button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend data-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
   </main>
   <footer class="statusbar"><span id="status">Initialisiere Globus …</span><span id="updated">Warte auf Daten</span><span>BUILD 0.2.0</span></footer>
 `;
@@ -35,7 +39,27 @@ const panelToggle = $('panel-toggle');
 const languageSelect = $('map-language');
 let quakeFeatures = [];
 let issFeature = null;
+let wildfireFeatures = [];
+let volcanoFeatures = [];
 let mapReady = false;
+
+const DATA_LAYERS = {
+  earthquakes: { toggle: 'toggle-quakes', source: 'earthquakes', legend: 'quake-legend', features: () => quakeFeatures, enabled: true },
+  iss: { toggle: 'toggle-iss', source: 'iss', features: () => issFeature ? [issFeature] : [], enabled: true },
+  wildfires: { toggle: 'toggle-fires', source: 'wildfires', legend: 'fire-legend', features: () => wildfireFeatures, enabled: false },
+  volcanoes: { toggle: 'toggle-volcanoes', source: 'volcanoes', legend: 'volcano-legend', features: () => volcanoFeatures, enabled: false }
+};
+function syncLayer(layerKey) {
+  const layer = DATA_LAYERS[layerKey];
+  const enabled = $(layer.toggle).checked;
+  layer.enabled = enabled;
+  const source = map.getSource(layer.source);
+  if (source) source.setData({ type: 'FeatureCollection', features: enabled ? layer.features() : [] });
+  if (layer.legend) $(layer.legend).hidden = !enabled;
+}
+function setLayerStatus(id, count, label) {
+  $(id).textContent = count ? label + ' · ' + count : label + ' · keine offenen Ereignisse';
+}
 
 const map = new maplibregl.Map({
   container: 'globe',
@@ -78,12 +102,18 @@ map.on('load', () => {
     }
   });
   map.addSource('iss', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addSource('wildfires', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'wildfire-points', type: 'circle', source: 'wildfires', paint: { 'circle-radius': 7, 'circle-color': '#ff783e', 'circle-stroke-color': '#ffe1c7', 'circle-stroke-width': 1.5, 'circle-opacity': 0.94 } });
+  map.addSource('volcanoes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'volcano-points', type: 'circle', source: 'volcanoes', paint: { 'circle-radius': 7, 'circle-color': '#c28aff', 'circle-stroke-color': '#f0dcff', 'circle-stroke-width': 1.5, 'circle-opacity': 0.94 } });
   map.addLayer({ id: 'iss-point', type: 'circle', source: 'iss', paint: { 'circle-radius': 7, 'circle-color': '#66d9ff', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'iss-label', type: 'symbol', source: 'iss', layout: { 'text-field': 'ISS', 'text-font': ['Open Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.4] }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#000000', 'text-halo-width': 1.5 } });
   applyMapLanguage(languageSelect.value);
   setStatus('Globus bereit · OpenFreeMap verbunden');
   loadQuakes();
   loadIss();
+  loadEonetCategory('wildfires');
+  loadEonetCategory('volcanoes');
 });
 map.on('error', event => { if (event.error) setStatus('Kartenverbindung: ' + event.error.message); });
 
@@ -104,6 +134,10 @@ function showDetails(feature) {
   const p = feature.properties || {};
   if (p.kind === 'earthquake') {
     const html = `<div class="tag">USGS · ERDBEBEN</div><h3>${escapeHtml(p.place || 'Erdbeben')}</h3><div class="big-value">M ${Number(p.mag).toFixed(1)}</div><dl><dt>TIEFE</dt><dd>${Number(p.depth).toFixed(1)} km</dd><dt>ZEIT</dt><dd>${new Date(p.time).toLocaleString('de-DE')}</dd><dt>STATUS</dt><dd>${escapeHtml(p.status || 'Unbekannt')}</dd></dl><a href="${safeUrl(p.url)}" target="_blank" rel="noopener">USGS-Ereignis öffnen ↗</a>`;
+    renderDetails(html);
+  } else if (p.kind === 'eonet') {
+    const kindLabel = p.category === 'wildfires' ? 'WALDBRAND' : 'VULKANISCHE AKTIVITÄT';
+    const html = `<div class="tag">NASA EONET · ${kindLabel}</div><h3>${escapeHtml(p.title || 'Ereignis')}</h3><div class="big-value">${p.category === 'wildfires' ? 'FIRE' : 'VOLCANO'}</div><dl><dt>KATEGORIE</dt><dd>${escapeHtml(p.categoryLabel || kindLabel)}</dd><dt>LETZTE MELDUNG</dt><dd>${escapeHtml(p.date ? new Date(p.date).toLocaleString('de-DE') : 'Unbekannt')}</dd><dt>STATUS</dt><dd>Offenes Ereignis</dd></dl><a href="${safeUrl(p.url)}" target="_blank" rel="noopener">NASA-Ereignis öffnen ↗</a>`;
     renderDetails(html);
   } else if (p.kind === 'iss') {
     const html = `<div class="tag">ORBITAL · LIVE POSITION</div><h3>Internationale Raumstation</h3><div class="big-value">ISS</div><dl><dt>BREITENGRAD</dt><dd>${Number(p.latitude).toFixed(3)}°</dd><dt>LÄNGENGRAD</dt><dd>${Number(p.longitude).toFixed(3)}°</dd><dt>HÖHE</dt><dd>${Number(p.altitude).toFixed(1)} km</dd><dt>GESCHWINDIGKEIT</dt><dd>${Number(p.velocity).toFixed(0)} km/h</dd></dl>`;
@@ -129,6 +163,50 @@ async function loadQuakes() {
     stamp(); setStatus('USGS verbunden · ' + data.features.length + ' Ereignisse geladen');
   } catch (error) { setStatus('USGS momentan nicht erreichbar: ' + error.message); }
 }
+function eventPoint(geometry) {
+  if (!geometry?.coordinates) return null;
+  let coords = geometry.coordinates;
+  if (geometry.type === 'Point') return coords;
+  if (geometry.type === 'MultiPoint') return coords[0];
+  if (geometry.type === 'Polygon') coords = coords[0];
+  else if (geometry.type === 'MultiPolygon') coords = coords[0]?.[0];
+  else if (geometry.type === 'LineString' || geometry.type === 'MultiLineString') coords = geometry.type === 'LineString' ? coords : coords[0];
+  if (!Array.isArray(coords) || !coords.length) return null;
+  const valid = coords.filter(c => Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1]));
+  if (!valid.length) return null;
+  return [valid.reduce((sum,c)=>sum+c[0],0)/valid.length, valid.reduce((sum,c)=>sum+c[1],0)/valid.length];
+}
+async function loadEonetCategory(category) {
+  const statusId = category === 'wildfires' ? 'wildfire-status' : 'volcano-status';
+  const layerKey = category;
+  try {
+    const endpoint = new URL('https://eonet.gsfc.nasa.gov/api/v3/events');
+    endpoint.search = new URLSearchParams({ status: 'open', category, limit: '200' });
+    const response = await fetch(endpoint, { cache: 'no-store' });
+    if (!response.ok) throw new Error('EONET HTTP ' + response.status);
+    const data = await response.json();
+    const events = (data.events || []).map(event => {
+      const geometry = [...(event.geometry || [])].reverse().find(g => eventPoint(g));
+      if (!geometry) return null;
+      const coords = eventPoint(geometry);
+      const categoryInfo = event.categories?.[0] || {};
+      return {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: coords },
+        properties: { kind: 'eonet', category, title: event.title, categoryLabel: categoryInfo.title || category, date: geometry.date, url: event.sources?.[0]?.url || 'https://eonet.gsfc.nasa.gov/', eventId: event.id }
+      };
+    }).filter(Boolean);
+    if (category === 'wildfires') wildfireFeatures = events;
+    else volcanoFeatures = events;
+    syncLayer(layerKey);
+    setLayerStatus(statusId, events.length, 'NASA EONET');
+    stamp();
+  } catch (error) {
+    $(statusId).textContent = 'Datenquelle nicht erreichbar';
+    setStatus('NASA EONET momentan nicht erreichbar: ' + error.message);
+  }
+}
+
 async function loadIss() {
   try {
     const response = await fetch('https://api.wheretheiss.at/v1/satellites/25544', { cache: 'no-store' });
@@ -140,6 +218,12 @@ async function loadIss() {
   } catch (error) { $('iss-state').textContent = 'OFFLINE'; setStatus('ISS-Daten momentan nicht erreichbar'); }
 }
 map.on('click', 'earthquake-points', event => { const f = event.features?.[0]; if (f) showDetails(f); });
+map.on('click', 'wildfire-points', event => { const f = event.features?.[0]; if (f) showDetails(f); });
+map.on('click', 'volcano-points', event => { const f = event.features?.[0]; if (f) showDetails(f); });
+map.on('mouseenter', 'wildfire-points', () => map.getCanvas().style.cursor = 'pointer');
+map.on('mouseleave', 'wildfire-points', () => map.getCanvas().style.cursor = '');
+map.on('mouseenter', 'volcano-points', () => map.getCanvas().style.cursor = 'pointer');
+map.on('mouseleave', 'volcano-points', () => map.getCanvas().style.cursor = '');
 map.on('click', 'iss-point', event => { const f = event.features?.[0]; if (f) showDetails(issFeature || f); });
 map.on('click', 'iss-label', event => { const f = event.features?.[0]; if (f) showDetails(issFeature || f); });
 map.on('mouseenter', 'earthquake-points', () => map.getCanvas().style.cursor = 'pointer');
@@ -153,10 +237,10 @@ panelToggle.addEventListener('click', () => {
   panelToggle.setAttribute('aria-label', isOpen ? 'Seitenleiste schließen' : 'Seitenleiste öffnen');
   panelToggle.textContent = isOpen ? '×' : '☰';
 });
-function syncQuakeLegend() { $('quake-legend').hidden = !$('toggle-quakes').checked; }
-syncQuakeLegend();
-$('toggle-quakes').addEventListener('change', e => { if (map.getSource('earthquakes')) map.getSource('earthquakes').setData({ type:'FeatureCollection', features:e.target.checked ? quakeFeatures : [] }); syncQuakeLegend(); });
-$('toggle-iss').addEventListener('change', e => { if (map.getSource('iss')) map.getSource('iss').setData({ type:'FeatureCollection', features:e.target.checked && issFeature ? [issFeature] : [] }); });
+$('toggle-quakes').addEventListener('change', () => syncLayer('earthquakes'));
+$('toggle-iss').addEventListener('change', () => syncLayer('iss'));
+$('toggle-fires').addEventListener('change', () => syncLayer('wildfires'));
+$('toggle-volcanoes').addEventListener('change', () => syncLayer('volcanoes'));
 $('home-btn').addEventListener('click', () => map.flyTo({ center:[12,24], zoom:1.15, pitch:0, bearing:0, duration:1200 }));
 $('zoom-in').addEventListener('click', () => map.zoomIn({ duration:250 }));
 $('zoom-out').addEventListener('click', () => map.zoomOut({ duration:250 }));
@@ -177,4 +261,5 @@ $('search-form').addEventListener('submit', async event => {
 });
 setInterval(() => { if (mapReady) loadQuakes(); }, 5 * 60 * 1000);
 setInterval(() => { if (mapReady) loadIss(); }, 15 * 1000);
+setInterval(() => { if (mapReady) { loadEonetCategory('wildfires'); loadEonetCategory('volcanoes'); } }, 15 * 60 * 1000);
 window.addEventListener('resize', () => map.resize());
