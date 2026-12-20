@@ -24,7 +24,8 @@ app.innerHTML = `
       <div id="details" class="details empty">Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.</div>
       <div class="panel-footer"><span class="pulse"></span> DATENQUELLEN DIREKT ABGEFRAGT</div>
     </aside>
-    <section class="map-wrap"><div id="globe"></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht">⌂</button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div class="map-caption">3D GLOBE <span>·</span> WGS84</div></section>
+    <section id="detail-sheet" class="detail-sheet" aria-live="polite"><div class="sheet-handle"></div><div class="sheet-heading"><span>EREIGNISDETAILS</span><button id="close-detail" type="button" aria-label="Details schließen">×</button></div><div id="mobile-details" class="details empty">Wähle ein Ereignis aus.</div></section>
+    <section class="map-wrap"><div id="globe"></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht">⌂</button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div class="quake-legend"><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div><div class="map-caption">3D GLOBE <span>·</span> WGS84</div></section>
   </main>
   <footer class="statusbar"><span id="status">Initialisiere Globus …</span><span id="updated">Warte auf Daten</span><span>BUILD 0.1.0</span></footer>
 `;
@@ -119,13 +120,30 @@ function showDetails(entity) {
   const get = key => p[key]?.getValue?.() ?? p[key];
   if (kind === 'earthquake') {
     const time = new Date(get('time')).toLocaleString('de-DE');
-    $('details').className = 'details';
-    $('details').innerHTML = `<div class="tag">USGS · ERDBEBEN</div><h3>${escapeHtml(get('title'))}</h3><div class="big-value">M ${Number(get('magnitude')).toFixed(1)}</div><dl><dt>TIEFE</dt><dd>${Number(get('depth')).toFixed(1)} km</dd><dt>ZEIT</dt><dd>${time}</dd><dt>STATUS</dt><dd>${escapeHtml(get('status') || 'Unbekannt')}</dd></dl><a href="${safeUrl(get('url'))}" target="_blank" rel="noopener">USGS-Ereignis öffnen ↗</a>`;
+    const html = `<div class="tag">USGS · ERDBEBEN</div><h3>${escapeHtml(get('title'))}</h3><div class="big-value">M ${Number(get('magnitude')).toFixed(1)}</div><dl><dt>TIEFE</dt><dd>${Number(get('depth')).toFixed(1)} km</dd><dt>ZEIT</dt><dd>${time}</dd><dt>STATUS</dt><dd>${escapeHtml(get('status') || 'Unbekannt')}</dd></dl><a href="${safeUrl(get('url'))}" target="_blank" rel="noopener">USGS-Ereignis öffnen ↗</a>`;
+    renderDetails(html);
   } else if (kind === 'iss') {
-    $('details').className = 'details';
-    $('details').innerHTML = `<div class="tag">ORBITAL · LIVE POSITION</div><h3>Internationale Raumstation</h3><div class="big-value">ISS</div><dl><dt>BREITENGRAD</dt><dd>${Number(get('latitude')).toFixed(3)}°</dd><dt>LÄNGENGRAD</dt><dd>${Number(get('longitude')).toFixed(3)}°</dd><dt>HÖHE</dt><dd>${Number(get('altitude')).toFixed(1)} km</dd><dt>GESCHWINDIGKEIT</dt><dd>${Number(get('velocity')).toFixed(0)} km/h</dd></dl>`;
+    const html = `<div class="tag">ORBITAL · LIVE POSITION</div><h3>Internationale Raumstation</h3><div class="big-value">ISS</div><dl><dt>BREITENGRAD</dt><dd>${Number(get('latitude')).toFixed(3)}°</dd><dt>LÄNGENGRAD</dt><dd>${Number(get('longitude')).toFixed(3)}°</dd><dt>HÖHE</dt><dd>${Number(get('altitude')).toFixed(1)} km</dd><dt>GESCHWINDIGKEIT</dt><dd>${Number(get('velocity')).toFixed(0)} km/h</dd></dl>`;
+    renderDetails(html);
   }
 }
+function renderDetails(html) {
+  $('details').className = 'details';
+  $('details').innerHTML = html;
+  $('mobile-details').className = 'details';
+  $('mobile-details').innerHTML = html;
+  if (window.matchMedia('(max-width: 700px)').matches) {
+    $('detail-sheet').classList.add('is-visible');
+    if (sidePanel.classList.contains('is-open')) {
+      sidePanel.classList.remove('is-open');
+      panelToggle.setAttribute('aria-expanded', 'false');
+      panelToggle.setAttribute('aria-label', 'Seitenleiste öffnen');
+      panelToggle.textContent = '☰';
+    }
+  }
+}
+$('close-detail').addEventListener('click', () => $('detail-sheet').classList.remove('is-visible'));
+
 function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function safeUrl(value) { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : '#'; } catch { return '#'; } }
 
