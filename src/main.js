@@ -4,7 +4,7 @@ import './style.css';
 // Set Cesium's runtime asset path before loading Cesium itself. This is
 // required on GitHub Pages project sites, which are hosted below /<repo>/.
 globalThis.CESIUM_BASE_URL = new URL('../cesium/', import.meta.url).href;
-const Cesium = await import('cesium');
+import('cesium').then(async Cesium => {
 
 const app = document.querySelector('#app');
 app.innerHTML = `
@@ -155,3 +155,5 @@ loadIss();
 setInterval(loadQuakes, 5 * 60 * 1000);
 setInterval(loadIss, 15 * 1000);
 window.addEventListener('resize', () => viewer.resize());
+
+});
