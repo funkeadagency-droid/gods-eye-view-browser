@@ -56,6 +56,15 @@ function syncLayer(layerKey) {
   const source = map.getSource(layer.source);
   if (source) source.setData({ type: 'FeatureCollection', features: enabled ? layer.features() : [] });
   if (layer.legend) $(layer.legend).hidden = !enabled;
+  syncLegendPositions();
+}
+function syncLegendPositions() {
+  const legends = ['quake-legend', 'fire-legend', 'volcano-legend'].map($).filter(el => el && !el.hidden);
+  let offset = window.matchMedia('(max-width: 700px)').matches ? 10 : 14;
+  for (const legend of legends) {
+    legend.style.bottom = offset + 'px';
+    offset += legend.offsetHeight + 8;
+  }
 }
 function setLayerStatus(id, count, label) {
   $(id).textContent = count ? label + ' · ' + count : label + ' · keine offenen Ereignisse';
@@ -109,6 +118,7 @@ map.on('load', () => {
   map.addLayer({ id: 'iss-point', type: 'circle', source: 'iss', paint: { 'circle-radius': 7, 'circle-color': '#66d9ff', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'iss-label', type: 'symbol', source: 'iss', layout: { 'text-field': 'ISS', 'text-font': ['Open Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.4] }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#000000', 'text-halo-width': 1.5 } });
   applyMapLanguage(languageSelect.value);
+  syncLayer('earthquakes');
   setStatus('Globus bereit · OpenFreeMap verbunden');
   loadQuakes();
   loadIss();
@@ -262,4 +272,4 @@ $('search-form').addEventListener('submit', async event => {
 setInterval(() => { if (mapReady) loadQuakes(); }, 5 * 60 * 1000);
 setInterval(() => { if (mapReady) loadIss(); }, 15 * 1000);
 setInterval(() => { if (mapReady) { loadEonetCategory('wildfires'); loadEonetCategory('volcanoes'); } }, 15 * 60 * 1000);
-window.addEventListener('resize', () => map.resize());
+window.addEventListener('resize', () => { map.resize(); syncLegendPositions(); });
