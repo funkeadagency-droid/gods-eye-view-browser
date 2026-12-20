@@ -111,3 +111,14 @@
 
 /* Aircraft classification: distinct map symbols and matching legend colors. */
 .aircraft-legend{min-width:190px}.aircraft-passenger{background:#42c8ff}.aircraft-cargo{background:#b48cff}.aircraft-private{background:#ffc857}.aircraft-military{background:#ff6268}.aircraft-helicopter{background:#55d69e}.aircraft-other{background:#a9b8c8}.aircraft-legend .legend-dot{width:9px;height:9px;flex:none}@media(max-width:700px){.aircraft-legend{min-width:166px}.aircraft-legend span{font-size:8px}}
+
+
+/* Aircraft identification photo with photographer credit and source link. */
+.aircraft-photo{margin:0 0 12px;min-height:0;border:1px solid #26394b;border-radius:5px;overflow:hidden;background:#0d1926}
+.aircraft-photo:empty{display:none}
+.aircraft-photo-loading{padding:12px;color:#8298ad;font-size:9px;text-align:center}
+.aircraft-photo-link{display:block;color:#9bb2c5!important;font-size:8px!important}
+.aircraft-photo-image{display:block;width:100%;max-height:190px;object-fit:cover;background:#091421}
+.aircraft-photo-link span{display:block;padding:6px 8px;font-size:8px;color:#8298ad}
+.detail-sheet .aircraft-photo-image{max-height:160px}
+.aircraft-photo-image:not([src]),.aircraft-photo-image[src=""]{display:none}
