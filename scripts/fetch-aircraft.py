@@ -51,6 +51,8 @@ try:
             "flight": (item.get("flight") or "").strip(),
             "registration": item.get("r"),
             "aircraftType": item.get("t"),
+            "military": bool(item.get("mil")),
+            "emitterCategory": item.get("category"),
             "operator": item.get("ownOp"),
             "lat": lat, "lon": lon,
             "altitudeM": altitude_m,
