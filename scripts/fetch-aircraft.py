@@ -9,7 +9,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 LAT, LON, RADIUS_NM = 51.2, 7.6, 250
-URL = f"https://api.adsb.lol/v2/lat/{LAT}/lon/{LON}/dist/{RADIUS_NM}"
+URL = f"https://api.adsb.lol/v2/point/{LAT}/{LON}/{RADIUS_NM}"
 os.makedirs("public", exist_ok=True)
 now = time.time()
 payload = {
@@ -29,7 +29,13 @@ try:
         if response.status != 200:
             raise RuntimeError(f"ADSB.lol HTTP {response.status}")
         raw = json.loads(response.read().decode("utf-8"))
-    for item in raw.get("ac") or []:
+    # Current /v2/point returns "ac"; accept "aircraft" for compatibility.
+    aircraft_rows = raw.get("ac") or raw.get("aircraft") or []
+    if not isinstance(aircraft_rows, list):
+        raise RuntimeError("ADSB.lol returned an unexpected aircraft payload")
+    if not aircraft_rows and raw.get("msg") not in (None, "", "No error"):
+        raise RuntimeError(str(raw.get("msg")))
+    for item in aircraft_rows:
         lat, lon = item.get("lat"), item.get("lon")
         if not isinstance(lat, (int, float)) or not isinstance(lon, (int, float)):
             continue
@@ -55,6 +61,8 @@ try:
             "lastContact": int(now - seen) if isinstance(seen, (int, float)) else int(now),
         })
     payload["count"] = len(payload["aircraft"])
+    payload["providerTime"] = raw.get("now")
+    payload["providerMessage"] = raw.get("msg")
     print(f"ADSB.lol snapshot: {payload['count']} aircraft")
 except Exception as exc:
     payload["error"] = str(exc)
