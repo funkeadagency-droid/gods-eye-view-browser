@@ -331,7 +331,7 @@ async function loadShipPhoto(name, mmsi, imo){
   const getMembers=async(category)=>{
     const u=new URL(api);
     u.search=new URLSearchParams({action:'query',list:'categorymembers',cmtitle:category,cmtype:'file|subcat',cmlimit:'100',format:'json',origin:'*'}).toString();
-    const r=await fetch(u.toString(),{cache:'no-store'});
+    const r=await fetch(u.toString(),{cache:'no-store',signal:AbortSignal.timeout(12000)});
     if(!r.ok)throw new Error('Commons category HTTP '+r.status);
     const j=await r.json();
     return j.query?.categorymembers||[];
@@ -352,7 +352,7 @@ async function loadShipPhoto(name, mmsi, imo){
       if(unique.length){
         const u=new URL(api);
         u.search=new URLSearchParams({action:'query',titles:unique.map(x=>x.title).join('|'),prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'900',format:'json',origin:'*'}).toString();
-        const r=await fetch(u.toString(),{cache:'no-store'});
+        const r=await fetch(u.toString(),{cache:'no-store',signal:AbortSignal.timeout(12000)});
         if(!r.ok)throw new Error('Commons imageinfo HTTP '+r.status);
         const j=await r.json();
         const pages=Object.values(j.query?.pages||{});
@@ -396,7 +396,7 @@ async function showShipDetails(feature){
   renderDetails('<div class="tag">OPEN WATERS AIS · LIVE AIS</div><h3>'+escapeHtml(baseName)+'</h3><div class="big-value">'+escapeHtml(mmsi)+'</div><div class="ship-photo" id="ship-photo-'+escapeHtml(mmsi)+'"><div class="aircraft-photo-loading">'+label('Schiffsfoto wird gesucht …','Looking up vessel photo …','Buscando foto del buque …')+'</div></div><div class="source-status">'+label('Lade Schiffsdaten …','Loading vessel details …','Cargando datos del buque …')+'</div>');
   let p={...raw};
   try{
-    const response=await fetch('https://ais.openwaters.io/v1/vessels/'+encodeURIComponent(mmsi),{cache:'no-store'});
+    const response=await fetch('https://ais.openwaters.io/v1/vessels/'+encodeURIComponent(mmsi),{cache:'no-store',signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw new Error('AIS HTTP '+response.status);
     const data=await response.json();p={...raw,...(data.properties||{})};
   }catch(error){console.warn('Vessel detail lookup failed:',error);}
