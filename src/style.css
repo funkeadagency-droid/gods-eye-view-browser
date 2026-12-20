@@ -103,3 +103,9 @@
  .iss-readout{gap:7px}
  .iss-readout b{font-size:9px}
 }
+
+/* Phase 2: live aircraft layer */
+.layer-icon.aircraft{color:#74e1f8}.aircraft-dot{background:#74e1f8}
+.aircraft-note{display:block;margin-top:8px;color:#71869b;font-size:7px;line-height:1.4}
+.single-filter input{accent-color:#58d4ed}
+@media(max-width:700px){.aircraft-note{font-size:6px}}
