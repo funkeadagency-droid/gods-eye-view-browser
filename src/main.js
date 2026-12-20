@@ -14,9 +14,10 @@ app.innerHTML = `
     <aside class="panel" id="side-panel">
       <div class="panel-heading"><span data-i18n="overview">GLOBALE ÜBERSICHT</span><span class="muted">01 / 04</span></div>
       <div class="metric-grid"><div class="metric"><b id="quake-count">—</b><small data-i18n="quakes24">ERDBEBEN · 24H</small></div><div class="metric"><b id="iss-state">—</b><small data-i18n="issStatus">ISS-STATUS</small></div></div>
-      <div class="section-title"><span data-i18n="layers">DATENEBENEN</span> <span class="layer-count">05</span></div>
+      <div class="section-title"><span data-i18n="layers">DATENEBENEN</span> <span class="layer-count">04</span></div>
+      <div class="filter-panel"><label><span data-i18n="quakePeriod">ERDBEBEN-ZEITRAUM</span><select id="quake-period" aria-label="Erdbeben-Zeitraum"><option value="all_day">24 Stunden</option><option value="all_week">7 Tage</option><option value="all_month">30 Tage</option></select></label><label><span data-i18n="minMagnitude">MINDEST-MAGNITUDE</span><select id="quake-min-mag" aria-label="Mindest-Magnitude"><option value="0">Alle</option><option value="2">M 2+</option><option value="3">M 3+</option><option value="4">M 4+</option><option value="5">M 5+</option></select></label></div>
       <label class="layer"><span class="layer-icon quake">✳</span><span><b data-i18n="earthquakes">Erdbeben</b><small data-i18n="last24">USGS · letzte 24 Stunden</small><small id="quake-source-status" class="source-status">Warte auf Daten</small></span><input id="toggle-quakes" type="checkbox" checked></label>
-      <label class="layer"><span class="layer-icon orbit">⌁</span><span><b data-i18n="spaceStation">Internationale Raumstation</b><small data-i18n="currentPosition">ISS · aktuelle Position</small></span><input id="toggle-iss" type="checkbox" checked></label>
+      <label class="layer"><span class="layer-icon orbit">⌁</span><span><b data-i18n="spaceStation">Internationale Raumstation</b><small data-i18n="currentPosition">ISS · aktuelle Position</small><small id="iss-source-status" class="source-status">Warte auf Daten</small></span><input id="toggle-iss" type="checkbox" checked></label>
       <label class="layer"><span class="layer-icon fire">♨</span><span><b data-i18n="wildfires">Waldbrände</b><small id="wildfire-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-fires" type="checkbox"></label>
       <label class="layer"><span class="layer-icon volcano">▲</span><span><b data-i18n="volcanoes">Vulkane</b><small id="volcano-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-volcanoes" type="checkbox"></label>
       
@@ -34,9 +35,9 @@ app.innerHTML = `
 const $ = id => document.getElementById(id);
 const setStatus = message => { $('status').textContent = message; };
 const UI_TEXT = {
-de:{overview:'GLOBALE ÜBERSICHT',quakes24:'ERDBEBEN · 24H',issStatus:'ISS-STATUS',layers:'DATENEBENEN',earthquakes:'Erdbeben',last24:'USGS · letzte 24 Stunden',spaceStation:'Internationale Raumstation',currentPosition:'ISS · aktuelle Position',wildfires:'Waldbrände',volcanoes:'Vulkane',selectedObject:'AUSGEWÄHLTES OBJEKT',selectMarker:'Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.',sourcesLive:'DATENQUELLEN DIREKT ABGEFRAGT',eventDetails:'EREIGNISDETAILS',selectEvent:'Wähle ein Ereignis aus.',searchPlaceholder:'Ort, Stadt oder Koordinaten suchen',search:'SUCHEN',uiLabel:'OBERFLÄCHE',mapLabel:'KARTENSPRACHE',resetNorth:'Nach Norden ausrichten'},
-en:{overview:'GLOBAL OVERVIEW',quakes24:'EARTHQUAKES · 24H',issStatus:'ISS STATUS',layers:'DATA LAYERS',earthquakes:'Earthquakes',last24:'USGS · last 24 hours',spaceStation:'International Space Station',currentPosition:'ISS · current position',wildfires:'Wildfires',volcanoes:'Volcanoes',selectedObject:'SELECTED OBJECT',selectMarker:'Select a marker on the globe to view available information.',sourcesLive:'DATA SOURCES QUERIED DIRECTLY',eventDetails:'EVENT DETAILS',selectEvent:'Select an event.',searchPlaceholder:'Search place, city or coordinates',search:'SEARCH',uiLabel:'INTERFACE',mapLabel:'MAP LABELS',resetNorth:'Align to north'},
-es:{overview:'VISTA GLOBAL',quakes24:'TERREMOTOS · 24 H',issStatus:'ESTADO DE LA EEI',layers:'CAPAS DE DATOS',earthquakes:'Terremotos',last24:'USGS · últimas 24 horas',spaceStation:'Estación Espacial Internacional',currentPosition:'EEI · posición actual',wildfires:'Incendios forestales',volcanoes:'Volcanes',selectedObject:'OBJETO SELECCIONADO',selectMarker:'Selecciona un marcador del globo para ver la información disponible.',sourcesLive:'FUENTES DE DATOS CONSULTADAS DIRECTAMENTE',eventDetails:'DETALLES DEL EVENTO',selectEvent:'Selecciona un evento.',searchPlaceholder:'Buscar lugar, ciudad o coordenadas',search:'BUSCAR',uiLabel:'INTERFAZ',mapLabel:'IDIOMA DEL MAPA',resetNorth:'Orientar hacia el norte'}
+de:{overview:'GLOBALE ÜBERSICHT',quakes24:'ERDBEBEN · 24H',issStatus:'ISS-STATUS',layers:'DATENEBENEN',earthquakes:'Erdbeben',last24:'USGS · letzte 24 Stunden',spaceStation:'Internationale Raumstation',currentPosition:'ISS · aktuelle Position',wildfires:'Waldbrände',volcanoes:'Vulkane',selectedObject:'AUSGEWÄHLTES OBJEKT',selectMarker:'Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.',sourcesLive:'DATENQUELLEN DIREKT ABGEFRAGT',eventDetails:'EREIGNISDETAILS',selectEvent:'Wähle ein Ereignis aus.',searchPlaceholder:'Ort, Stadt oder Koordinaten suchen',search:'SUCHEN',quakePeriod:'ERDBEBEN-ZEITRAUM',minMagnitude:'MINDEST-MAGNITUDE',uiLabel:'OBERFLÄCHE',mapLabel:'KARTENSPRACHE',resetNorth:'Nach Norden ausrichten'},
+en:{overview:'GLOBAL OVERVIEW',quakes24:'EARTHQUAKES · 24H',issStatus:'ISS STATUS',layers:'DATA LAYERS',earthquakes:'Earthquakes',last24:'USGS · last 24 hours',spaceStation:'International Space Station',currentPosition:'ISS · current position',wildfires:'Wildfires',volcanoes:'Volcanoes',selectedObject:'SELECTED OBJECT',selectMarker:'Select a marker on the globe to view available information.',sourcesLive:'DATA SOURCES QUERIED DIRECTLY',eventDetails:'EVENT DETAILS',selectEvent:'Select an event.',searchPlaceholder:'Search place, city or coordinates',search:'SEARCH',quakePeriod:'EARTHQUAKE PERIOD',minMagnitude:'MINIMUM MAGNITUDE',uiLabel:'INTERFACE',mapLabel:'MAP LABELS',resetNorth:'Align to north'},
+es:{overview:'VISTA GLOBAL',quakes24:'TERREMOTOS · 24 H',issStatus:'ESTADO DE LA EEI',layers:'CAPAS DE DATOS',earthquakes:'Terremotos',last24:'USGS · últimas 24 horas',spaceStation:'Estación Espacial Internacional',currentPosition:'EEI · posición actual',wildfires:'Incendios forestales',volcanoes:'Volcanes',selectedObject:'OBJETO SELECCIONADO',selectMarker:'Selecciona un marcador del globo para ver la información disponible.',sourcesLive:'FUENTES DE DATOS CONSULTADAS DIRECTAMENTE',eventDetails:'DETALLES DEL EVENTO',selectEvent:'Selecciona un evento.',searchPlaceholder:'Buscar lugar, ciudad o coordenadas',search:'BUSCAR',quakePeriod:'PERÍODO DE TERREMOTOS',minMagnitude:'MAGNITUD MÍNIMA',uiLabel:'INTERFAZ',mapLabel:'IDIOMA DEL MAPA',resetNorth:'Orientar hacia el norte'}
 };
 const uiLanguageSelect = $('ui-language');
 const languageSelect = $('map-language');
@@ -46,6 +47,7 @@ const stamp = () => $('updated').textContent = 'AKTUALISIERT ' + new Date().toLo
 const sidePanel = $('side-panel');
 const panelToggle = $('panel-toggle');
 let quakeFeatures = [];
+let quakeTotalFeatures = [];
 let issFeature = null;
 let wildfireFeatures = [];
 let volcanoFeatures = [];
@@ -75,7 +77,18 @@ function syncLegendPositions() {
   }
 }
 function setLayerStatus(id, count, label) {
-  $(id).textContent = count ? label + ' · ' + count : label + ' · keine offenen Ereignisse';
+  const language = uiLanguageSelect.value;
+  const empty = language === 'en' ? 'no active events' : language === 'es' ? 'sin eventos activos' : 'keine aktiven Ereignisse';
+  $(id).textContent = count ? label + ' · ' + count : label + ' · ' + empty;
+}
+function applyQuakeFilters() {
+  const minimum = Number($('quake-min-mag').value || 0);
+  const filtered = quakeTotalFeatures.filter(feature => Number(feature.properties.mag) >= minimum);
+  quakeFeatures = filtered;
+  if (map.getSource('earthquakes')) map.getSource('earthquakes').setData({ type:'FeatureCollection', features:$('toggle-quakes').checked ? filtered : [] });
+  $('quake-count').textContent = filtered.length.toLocaleString(uiLanguageSelect.value === 'en' ? 'en-US' : uiLanguageSelect.value === 'es' ? 'es-ES' : 'de-DE');
+  const label = uiLanguageSelect.value === 'en' ? 'visible earthquakes' : uiLanguageSelect.value === 'es' ? 'terremotos visibles' : 'sichtbare Erdbeben';
+  setStatus(filtered.length + ' ' + label + ' · USGS');
 }
 
 const map = new maplibregl.Map({
@@ -173,19 +186,24 @@ function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c =>
 function safeUrl(value) { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : '#'; } catch { return '#'; } }
 
 async function loadQuakes() {
-  setStatus('Lade USGS-Erdbebendaten …');
+  const period = $('quake-period').value;
+  const periodLabel = period === 'all_week' ? '7 Tage' : period === 'all_month' ? '30 Tage' : '24 Stunden';
+  setStatus('Lade USGS-Erdbebendaten · ' + periodLabel + ' …');
   try {
-    const response = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson', { cache: 'no-store' });
+    const response = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/' + period + '.geojson', { cache: 'no-store' });
     if (!response.ok) throw new Error('USGS HTTP ' + response.status);
     const data = await response.json();
-    quakeFeatures = data.features.map(feature => ({
+    quakeTotalFeatures = data.features.map(feature => ({
       type: 'Feature', geometry: feature.geometry,
       properties: { kind: 'earthquake', mag: feature.properties.mag ?? 0, place: feature.properties.place || 'Erdbeben', depth: feature.geometry.coordinates[2] ?? 0, time: feature.properties.time, url: feature.properties.url, status: feature.properties.status }
     }));
-    if (map.getSource('earthquakes')) map.getSource('earthquakes').setData({ type: 'FeatureCollection', features: $('toggle-quakes').checked ? quakeFeatures : [] });
-    $('quake-count').textContent = data.features.length.toLocaleString('de-DE');
-    stamp(); setStatus('USGS verbunden · ' + data.features.length + ' Ereignisse geladen');
-  } catch (error) { setStatus('USGS momentan nicht erreichbar: ' + error.message); }
+    applyQuakeFilters();
+    $('quake-source-status').textContent = (uiLanguageSelect.value === 'en' ? 'USGS · updated ' : uiLanguageSelect.value === 'es' ? 'USGS · actualizado ' : 'USGS · aktualisiert ') + new Date().toLocaleTimeString();
+    stamp();
+  } catch (error) {
+    $('quake-source-status').textContent = uiLanguageSelect.value === 'en' ? 'Source unavailable' : uiLanguageSelect.value === 'es' ? 'Fuente no disponible' : 'Datenquelle nicht erreichbar';
+    setStatus('USGS momentan nicht erreichbar: ' + error.message);
+  }
 }
 function eventPoint(geometry) {
   if (!geometry?.coordinates) return null;
@@ -238,8 +256,14 @@ async function loadIss() {
     const p = await response.json();
     issFeature = { type: 'Feature', geometry: { type: 'Point', coordinates: [p.longitude, p.latitude] }, properties: { kind: 'iss', latitude: p.latitude, longitude: p.longitude, altitude: p.altitude, velocity: p.velocity } };
     if (map.getSource('iss')) map.getSource('iss').setData({ type: 'FeatureCollection', features: $('toggle-iss').checked ? [issFeature] : [] });
-    $('iss-state').textContent = 'LIVE'; stamp();
-  } catch (error) { $('iss-state').textContent = 'OFFLINE'; setStatus('ISS-Daten momentan nicht erreichbar'); }
+    $('iss-state').textContent = 'LIVE';
+    $('iss-source-status').textContent = (uiLanguageSelect.value === 'en' ? 'Updated ' : uiLanguageSelect.value === 'es' ? 'Actualizado ' : 'Aktualisiert ') + new Date().toLocaleTimeString();
+    stamp();
+  } catch (error) {
+    $('iss-state').textContent = 'OFFLINE';
+    $('iss-source-status').textContent = uiLanguageSelect.value === 'en' ? 'Source unavailable' : uiLanguageSelect.value === 'es' ? 'Fuente no disponible' : 'Datenquelle nicht erreichbar';
+    setStatus('ISS-Daten momentan nicht erreichbar');
+  }
 }
 map.on('click', 'earthquake-points', event => { const f = event.features?.[0]; if (f) showDetails(f); });
 map.on('click', 'wildfire-points', event => { const f = event.features?.[0]; if (f) showDetails(f); });
@@ -262,6 +286,8 @@ panelToggle.addEventListener('click', () => {
   panelToggle.textContent = isOpen ? '×' : '☰';
 });
 $('toggle-quakes').addEventListener('change', () => syncLayer('earthquakes'));
+$('quake-period').addEventListener('change', loadQuakes);
+$('quake-min-mag').addEventListener('change', applyQuakeFilters);
 $('toggle-iss').addEventListener('change', () => syncLayer('iss'));
 $('toggle-fires').addEventListener('change', () => syncLayer('wildfires'));
 $('toggle-volcanoes').addEventListener('change', () => syncLayer('volcanoes'));
@@ -276,6 +302,15 @@ $('zoom-out').addEventListener('click', () => map.zoomOut({ duration:250 }));
 $('search-form').addEventListener('submit', async event => {
   event.preventDefault();
   const query = $('search-input').value.trim(); if (!query) return;
+  const coordinateMatch = query.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+  if (coordinateMatch) {
+    const lat = Number(coordinateMatch[1]), lon = Number(coordinateMatch[2]);
+    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+      map.flyTo({ center:[lon,lat], zoom:8, duration:1600 });
+      setStatus('Koordinaten: ' + lat.toFixed(4) + ', ' + lon.toFixed(4));
+      return;
+    }
+  }
   setStatus('Suche Ort …');
   try {
     const url = new URL('https://nominatim.openstreetmap.org/search');
