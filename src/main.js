@@ -333,7 +333,7 @@ function addAircraftIcon(name,color){
   const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;
   const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.strokeStyle='#07111c';ctx.lineWidth=3;ctx.lineJoin='round';
   ctx.beginPath();ctx.moveTo(32,3);ctx.lineTo(37,25);ctx.lineTo(59,38);ctx.lineTo(59,44);ctx.lineTo(37,39);ctx.lineTo(36,55);ctx.lineTo(44,60);ctx.lineTo(44,64);ctx.lineTo(32,60);ctx.lineTo(20,64);ctx.lineTo(20,60);ctx.lineTo(28,55);ctx.lineTo(27,39);ctx.lineTo(5,44);ctx.lineTo(5,38);ctx.lineTo(27,25);ctx.closePath();ctx.fill();ctx.stroke();
-  map.addImage(name,canvas,{pixelRatio:2});
+  map.addImage(name,ctx.getImageData(0,0,64,64),{pixelRatio:2});
 }
 function renderAircraftList() {
   const box=$('aircraft-event-list'),lang=uiLanguageSelect.value;if(!box)return;
