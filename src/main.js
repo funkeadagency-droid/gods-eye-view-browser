@@ -626,7 +626,7 @@ map.on('moveend',()=>{if(mapReady&&$('toggle-aircraft').checked)applyAircraftFil
 map.on('idle',()=>{if(mapReady&&$('toggle-ships').checked)updateShipCount();});
 setInterval(()=>{
   if(!mapReady||!$('toggle-ships').checked||!map.getSource('ships'))return;
-  try{map.getSource('ships').setUrl('https://ais.openwaters.io/v1/vessels/tiles.json?kind=vessel&refresh='+Date.now());}
+  try{map.refreshTiles('ships');}
   catch(error){$('ships-source-status').textContent=uiLanguageSelect.value==='en'?'Open Waters AIS · refresh failed':uiLanguageSelect.value==='es'?'Open Waters AIS · error de actualización':'Open Waters AIS · Aktualisierung fehlgeschlagen';}
 },15000);
 setInterval(() => { if (mapReady) { loadEonetCategory('wildfires'); loadEonetCategory('volcanoes'); } }, 15 * 60 * 1000);
