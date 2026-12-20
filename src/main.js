@@ -182,7 +182,7 @@ map.on('load', () => {
   map.addSource('aircraft', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addSource('aircraft-track', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'aircraft-track-line', type: 'line', source: 'aircraft-track', paint: { 'line-color': '#6bdcf5', 'line-width': 2.2, 'line-opacity': 0.85, 'line-dasharray': [2, 1.5] } });
-  map.addLayer({ id: 'aircraft-points', type: 'symbol', source: 'aircraft', layout: { 'text-field': '▲', 'text-font': ['Open Sans Bold'], 'text-size': 13, 'text-rotate': ['coalesce', ['get', 'track'], 0], 'text-rotation-alignment': 'map', 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#74e1f8', 'text-halo-color': '#06111b', 'text-halo-width': 1.4 } });
+  map.addLayer({ id: 'aircraft-points', type: 'circle', source: 'aircraft', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.5, 5, 5, 10, 6], 'circle-color': '#74e1f8', 'circle-stroke-color': '#06111b', 'circle-stroke-width': 1.4, 'circle-opacity': 0.98 } });
   map.addSource('wildfires', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'wildfire-points', type: 'circle', source: 'wildfires', paint: { 'circle-radius': 7, 'circle-color': '#ff783e', 'circle-stroke-color': '#ffe1c7', 'circle-stroke-width': 1.5, 'circle-opacity': 0.94 } });
   map.addSource('volcanoes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -320,8 +320,8 @@ function renderAircraftList() {
   box.innerHTML=aircraftFeatures.slice(0,8).map((f,i)=>{const p=f.properties;const name=(p.callsign||p.icao24||'Aircraft').trim();const altitude=Number.isFinite(p.altitudeM)?(p.altitudeM/1000).toFixed(1)+' km':'—';const state=p.onGround?(lang==='en'?'on ground':lang==='es'?'en tierra':'am Boden'):(lang==='en'?'airborne':lang==='es'?'en vuelo':'in der Luft');return '<button type="button" class="event-item" data-aircraft-index="'+i+'"><span>'+escapeHtml(name)+' · '+escapeHtml(p.country||'')+'</span><small>'+altitude+' · '+state+'</small></button>';}).join('')+(aircraftFeatures.length>8?'<small class="event-more">+'+(aircraftFeatures.length-8)+' '+(lang==='en'?'more aircraft':lang==='es'?'aeronaves más':'weitere Flugzeuge')+'</small>':'');
 }
 function applyAircraftFilter(){
-  const bounds=map.getBounds();
-  const inView=aircraftTotalFeatures.filter(f=>bounds.contains(f.geometry.coordinates));
+  // Keep the full regional feed in the source; MapLibre clips points to the visible globe.
+  const inView=aircraftTotalFeatures;
   aircraftFeatures=$('aircraft-airborne-only').checked?inView.filter(f=>!f.properties.onGround):inView;
   const source=map.getSource('aircraft');if(source)source.setData({type:'FeatureCollection',features:$('toggle-aircraft').checked?aircraftFeatures:[]});
   const lang=uiLanguageSelect.value;$('aircraft-summary-count').textContent=aircraftFeatures.length.toLocaleString(lang==='en'?'en-US':lang==='es'?'es-ES':'de-DE')+' '+(lang==='en'?'aircraft':lang==='es'?'aeronaves':'Flugzeuge');renderAircraftList();
