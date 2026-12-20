@@ -46,7 +46,7 @@ const map = new maplibregl.Map({
   center: [12, 24],
   zoom: 1.15,
   projection: { type: 'globe' },
-  attributionControl: true,
+  attributionControl: false,
   renderWorldCopies: false
 });
 map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
@@ -143,7 +143,8 @@ async function loadIss() {
   } catch (error) { $('iss-state').textContent = 'OFFLINE'; setStatus('ISS-Daten momentan nicht erreichbar'); }
 }
 map.on('click', 'earthquake-points', event => { const f = event.features?.[0]; if (f) showDetails(f); });
-map.on('click', ['iss-point','iss-label'], event => { const f = event.features?.[0]; if (f) showDetails(issFeature || f); });
+map.on('click', 'iss-point', event => { const f = event.features?.[0]; if (f) showDetails(issFeature || f); });
+map.on('click', 'iss-label', event => { const f = event.features?.[0]; if (f) showDetails(issFeature || f); });
 map.on('mouseenter', 'earthquake-points', () => map.getCanvas().style.cursor = 'pointer');
 map.on('mouseleave', 'earthquake-points', () => map.getCanvas().style.cursor = '');
 map.on('mouseenter', 'iss-point', () => map.getCanvas().style.cursor = 'pointer');
