@@ -38,13 +38,13 @@ de:{overview:'GLOBALE ÜBERSICHT',quakes24:'ERDBEBEN · 24H',issStatus:'ISS-STAT
 en:{overview:'GLOBAL OVERVIEW',quakes24:'EARTHQUAKES · 24H',issStatus:'ISS STATUS',layers:'DATA LAYERS',earthquakes:'Earthquakes',last24:'USGS · last 24 hours',spaceStation:'International Space Station',currentPosition:'ISS · current position',wildfires:'Wildfires',volcanoes:'Volcanoes',selectedObject:'SELECTED OBJECT',selectMarker:'Select a marker on the globe to view available information.',sourcesLive:'DATA SOURCES QUERIED DIRECTLY',eventDetails:'EVENT DETAILS',selectEvent:'Select an event.',searchPlaceholder:'Search place, city or coordinates',search:'SEARCH',uiLabel:'INTERFACE',mapLabel:'MAP LABELS'},
 es:{overview:'VISTA GLOBAL',quakes24:'TERREMOTOS · 24 H',issStatus:'ESTADO DE LA EEI',layers:'CAPAS DE DATOS',earthquakes:'Terremotos',last24:'USGS · últimas 24 horas',spaceStation:'Estación Espacial Internacional',currentPosition:'EEI · posición actual',wildfires:'Incendios forestales',volcanoes:'Volcanes',selectedObject:'OBJETO SELECCIONADO',selectMarker:'Selecciona un marcador del globo para ver la información disponible.',sourcesLive:'FUENTES DE DATOS CONSULTADAS DIRECTAMENTE',eventDetails:'DETALLES DEL EVENTO',selectEvent:'Selecciona un evento.',searchPlaceholder:'Buscar lugar, ciudad o coordenadas',search:'BUSCAR',uiLabel:'INTERFAZ',mapLabel:'IDIOMA DEL MAPA'}
 };
+const uiLanguageSelect = $('ui-language');
+const languageSelect = $('map-language');
 function applyUiLanguage(language){const d=UI_TEXT[language]||UI_TEXT.de;document.documentElement.lang=language;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(d[k])el.textContent=d[k];});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const k=el.dataset.i18nPlaceholder;if(d[k])el.placeholder=d[k];});document.querySelectorAll('[data-i18n-title]').forEach(el=>{const k=el.dataset.i18nTitle;if(d[k])el.title=d[k];});document.querySelector('label[for="ui-language"]').textContent=d.uiLabel;document.querySelector('label[for="map-language"]').textContent=d.mapLabel;localStorage.setItem('gods-eye-ui-language',language);}
 const savedUiLanguage=localStorage.getItem('gods-eye-ui-language');if(['de','en','es'].includes(savedUiLanguage))uiLanguageSelect.value=savedUiLanguage;applyUiLanguage(uiLanguageSelect.value);uiLanguageSelect.addEventListener('change',()=>applyUiLanguage(uiLanguageSelect.value));
 const stamp = () => $('updated').textContent = 'AKTUALISIERT ' + new Date().toLocaleTimeString('de-DE');
 const sidePanel = $('side-panel');
 const panelToggle = $('panel-toggle');
-const languageSelect = $('map-language');
-const uiLanguageSelect = $('ui-language');
 let quakeFeatures = [];
 let issFeature = null;
 let wildfireFeatures = [];
