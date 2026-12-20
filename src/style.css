@@ -58,5 +58,5 @@
 .fire-dot{background:#ff783e}.volcano-dot{background:#c28aff}
 @media(max-width:700px){.data-legend{left:10px;bottom:10px;padding:8px 10px;gap:4px;font-size:9px}.data-legend strong{font-size:7px}}
 
-/* Compact north compass; needle counter-rotates with map bearing. */
-.map-tools .compass-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px;line-height:1;font-weight:700;color:#9eb4c8}.map-tools .compass-btn .compass-n{display:block;font-size:10px;line-height:11px;color:#f2f6fa;transform-origin:50% 50%;transition:transform .12s linear}.map-tools .compass-btn .compass-needle{display:block;font-size:25px;font-weight:800;line-height:20px;color:#ff625b;transform-origin:50% 50%;transition:transform .12s linear}
+/* The N is physically anchored to the arrow tip; the complete compass rotor turns as one unit. */
+.map-tools .compass-btn{display:grid;place-items:center;padding:0;line-height:1;color:#9eb4c8}.map-tools .compass-rotor{position:relative;display:block;width:28px;height:28px;transform-origin:50% 50%;transition:transform .12s linear}.map-tools .compass-rotor .compass-needle{position:absolute;left:50%;top:5px;transform:translateX(-50%);font-size:25px;font-weight:800;line-height:22px;color:#ff625b}.map-tools .compass-rotor .compass-n{position:absolute;left:50%;top:-2px;transform:translateX(-50%);z-index:1;font-size:9px;line-height:10px;font-weight:800;color:#f2f6fa;text-shadow:0 1px 3px #091421}
