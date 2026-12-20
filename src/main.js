@@ -19,14 +19,14 @@ app.innerHTML = `
       <label class="layer"><span class="layer-icon orbit">⌁</span><span><b>Internationale Raumstation</b><small>ISS · aktuelle Position</small></span><input id="toggle-iss" type="checkbox" checked></label>
       <label class="layer"><span class="layer-icon fire">♨</span><span><b>Waldbrände</b><small id="wildfire-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-fires" type="checkbox"></label>
       <label class="layer"><span class="layer-icon volcano">▲</span><span><b>Vulkane</b><small id="volcano-status">NASA EONET · aktive Ereignisse</small></span><input id="toggle-volcanoes" type="checkbox"></label>
-      <div id="fire-legend" class="data-legend" hidden><strong>WALDBRÄNDE</strong><span><i class="legend-dot fire-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div>
-      <div id="volcano-legend" class="data-legend" hidden><strong>VULKANISCHE AKTIVITÄT</strong><span><i class="legend-dot volcano-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div>
+      
+      
       <div class="section-title">AUSGEWÄHLTES OBJEKT</div>
       <div id="details" class="details empty">Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.</div>
       <div class="panel-footer"><span class="pulse"></span> DATENQUELLEN DIREKT ABGEFRAGT</div>
     </aside>
     <section id="detail-sheet" class="detail-sheet" aria-live="polite"><div class="sheet-handle"></div><div class="sheet-heading"><span>EREIGNISDETAILS</span><button id="close-detail" type="button" aria-label="Details schließen">×</button></div><div id="mobile-details" class="details empty">Wähle ein Ereignis aus.</div></section>
-    <section class="map-wrap"><div id="globe"></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht">⌂</button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend data-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
+    <section class="map-wrap"><div id="globe"></div><div id="fire-legend" class="data-legend" hidden><strong>WALDBRÄNDE</strong><span><i class="legend-dot fire-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div id="volcano-legend" class="data-legend" hidden><strong>VULKANISCHE AKTIVITÄT</strong><span><i class="legend-dot volcano-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht">⌂</button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend data-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
   </main>
   <footer class="statusbar"><span id="status">Initialisiere Globus …</span><span id="updated">Warte auf Daten</span><span>BUILD 0.2.0</span></footer>
 `;
