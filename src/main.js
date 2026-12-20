@@ -29,15 +29,21 @@ app.innerHTML = `
 `;
 
 const viewer = new Cesium.Viewer('globe', {
-  imageryProvider: new Cesium.UrlTemplateImageryProvider({
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    credit: '© OpenStreetMap contributors'
-  }),
+  // Cesium 1.124+ uses baseLayer instead of the deprecated imageryProvider option.
+  // Disable the implicit ion basemap and add the public tile layer explicitly below.
+  baseLayer: false,
   baseLayerPicker: false, geocoder: false, animation: false, timeline: false,
   sceneModePicker: false, navigationHelpButton: false, homeButton: false,
   fullscreenButton: false, infoBox: false, selectionIndicator: false,
   scene3DOnly: true, shouldAnimate: true
 });
+// Add the map as an explicit imagery layer. The old Viewer imageryProvider
+// option is deprecated and may be ignored by current Cesium versions.
+viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  maximumLevel: 19,
+  credit: '© OpenStreetMap contributors'
+}));
 viewer.scene.globe.enableLighting = true;
 viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#050a12');
 viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(12, 24, 24500000) });
