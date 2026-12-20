@@ -94,19 +94,10 @@ async function loadIss() {
       });
     } else {
       entities.iss.position = position;
-      entities.iss.properties.latitude = p.latitude;
-      entities.iss.properties.longitude = p.longitude;
-      entities.iss.properties.altitude = p.altitude;
-      entities.iss.properties.velocity = p.velocity;
+      entities.iss.properties = new Cesium.PropertyBag({ kind: 'iss', title: 'Internationale Raumstation', latitude: p.latitude, longitude: p.longitude, altitude: p.altitude, velocity: p.velocity });
     }
     entities.iss.show = $('toggle-iss').checked;
     $('iss-state').textContent = 'LIVE';
-    if (entities.iss.properties) {
-      entities.iss.properties.latitude = p.latitude;
-      entities.iss.properties.longitude = p.longitude;
-      entities.iss.properties.altitude = p.altitude;
-      entities.iss.properties.velocity = p.velocity;
-    }
     stamp();
   } catch (error) {
     $('iss-state').textContent = 'OFFLINE';
