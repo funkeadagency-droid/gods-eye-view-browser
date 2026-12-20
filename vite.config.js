@@ -1,26 +1,23 @@
 import { defineConfig } from 'vite';
-import cesium from 'vite-plugin-cesium';
+import { cp } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
 const base = '/gods-eye-view-browser/';
-const cesiumBaseUrl = `${base}cesium/`;
+const cesiumSource = resolve('node_modules/cesium/Build/Cesium');
+const cesiumOutput = resolve('dist/cesium');
 
 export default defineConfig({
   base,
-  plugins: [
-    cesium(),
-    // Run after vite-plugin-cesium: its legacy default is /cesium/,
-    // while GitHub Pages serves this project below /gods-eye-view-browser/.
-    {
-      name: 'cesium-github-pages-base',
-      enforce: 'post',
-      config() {
-        return {
-          define: {
-            CESIUM_BASE_URL: JSON.stringify(cesiumBaseUrl)
-          }
-        };
+  define: {
+    CESIUM_BASE_URL: JSON.stringify(base + 'cesium/')
+  },
+  plugins: [{
+    name: 'copy-cesium-static-assets',
+    async closeBundle() {
+      for (const folder of ['Assets', 'ThirdParty', 'Workers', 'Widgets']) {
+        await cp(resolve(cesiumSource, folder), resolve(cesiumOutput, folder), { recursive: true });
       }
     }
-  ],
-  build: { sourcemap: false }
+  }],
+  build: { sourcemap: false, target: 'esnext' }
 });
