@@ -775,7 +775,7 @@ function setSatWeaveLayer(enabled){
   $('satweave-legend').hidden=!enabled;
   if(!enabled){if(map.getLayer('satweave-layer'))map.setLayoutProperty('satweave-layer','visibility','none');syncLegendPositions();return;}
   if(!mapReady)return;
-  const imageUrl=new URL('satellite/satweave-latest.png',document.baseURI).href+'?v='+encodeURIComponent(window.SATWEAVE_UPDATED||'latest');
+  const imageUrl=new URL('satellite/satweave-latest.png',document.baseURI).href+'?v='+Date.now();
   if(!map.getSource('satweave-source'))map.addSource('satweave-source',{type:'image',url:imageUrl,coordinates:[[-180,90],[180,90],[180,-90],[-180,-90]]});
   if(!map.getLayer('satweave-layer'))map.addLayer({id:'satweave-layer',type:'raster',source:'satweave-source',paint:{'raster-opacity':0.96}},'earthquake-points');
   else map.setLayoutProperty('satweave-layer','visibility','visible');
