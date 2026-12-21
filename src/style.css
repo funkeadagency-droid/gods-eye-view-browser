@@ -237,3 +237,9 @@
 .warning-swatch{display:inline-block;width:11px;height:11px;border:1px solid #ffffff88;border-radius:2px;flex:0 0 11px}
 .warning-yellow{background:#f2d45a}.warning-orange{background:#f49a42}.warning-red{background:#f05b62}.warning-purple{background:#c65be8}
 .warning-legend>small{font-size:8px;line-height:1.35;color:#9eb2c4}
+
+/* EUMETSAT cloud mask legend: detected cloud pixels are shown in white. */
+.cloud-mask-legend .cloud-key{display:flex;align-items:center;gap:8px;font-size:9px;color:#d7e3ed}
+.cloud-swatch{display:inline-block;width:13px;height:13px;border:1px solid #ffffff99;border-radius:2px;flex:0 0 13px}
+.cloud-detected{background:#f4f7fb}
+.cloud-clear{background:linear-gradient(45deg,#26394b 25%,#526477 25%,#526477 50%,#26394b 50%,#26394b 75%,#526477 75%);background-size:8px 8px}
