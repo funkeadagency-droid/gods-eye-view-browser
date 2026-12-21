@@ -722,6 +722,11 @@ $('search-form').addEventListener('submit', async event => {
   if (!query) return;
   const normalized = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const q = normalized(query);
+  const matchesQuery = value => {
+    const candidate = normalized(value);
+    if (!candidate || candidate.length < 3 || q.length < 2) return false;
+    return candidate === q || candidate.includes(q) || q.includes(candidate);
+  };
   const coordinateMatch = query.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
   if (coordinateMatch) {
     const lat = Number(coordinateMatch[1]), lon = Number(coordinateMatch[2]);
@@ -747,7 +752,8 @@ $('search-form').addEventListener('submit', async event => {
         if(response.ok){
           const data=await response.json();
           const candidates=(data.features||[]).filter(f=>f.geometry?.type==='Point'&&f.properties?.mmsi);
-          const vessel=candidates.find(f=>normalized(f.properties.name)===q)||candidates[0];
+          // Never substitute an unrelated first result: only accept a ship whose name matches the query.
+          const vessel=candidates.find(f=>matchesQuery(f.properties?.name));
           if(vessel){
             $('toggle-ships').checked=true;$('ships-insight').hidden=false;$('ships-legend').hidden=false;
             ensureShipLayer();openResult(vessel,5);await showShipDetails(vessel);
@@ -767,7 +773,7 @@ $('search-form').addEventListener('submit', async event => {
     ];
     const eventMatch=eventSets.find(feature=>{
       const p=feature.properties||{};
-      return [p.place,p.title,p.categoryLabel].some(value=>normalized(value).includes(q)||q.includes(normalized(value)));
+      return [p.place,p.title,p.categoryLabel].some(matchesQuery);
     });
     if(eventMatch){
       const p=eventMatch.properties||{};
@@ -782,7 +788,7 @@ $('search-form').addEventListener('submit', async event => {
     if(!aircraftTotalFeatures.length)await loadAircraft();
     const aircraft=aircraftTotalFeatures.find(feature=>{
       const p=feature.properties||{};
-      return [p.callsign,p.icao24,p.registration,p.aircraftType,p.operator].some(value=>normalized(value).includes(q)||q.includes(normalized(value)));
+      return [p.callsign,p.icao24,p.registration,p.aircraftType,p.operator].some(matchesQuery);
     });
     if(aircraft){
       openResult(aircraft,7);showDetails(aircraft);
