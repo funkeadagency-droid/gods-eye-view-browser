@@ -47,3 +47,35 @@ rgb[..., 3] = np.where(valid, 255, 0).astype(np.uint8)
 rgb = np.roll(rgb, rgb.shape[1] // 2, axis=1)
 Image.fromarray(rgb, mode="RGBA").save(OUT, optimize=True)
 print(f"Created {OUT} from SatWeave {used.isoformat()} UTC; valid coverage {valid.mean():.1%}; size {OUT.stat().st_size:,} bytes")
+
+# Build a Web-Mercator XYZ tile pyramid for reliable rendering on MapLibre's globe.
+# SatWeave source is an equirectangular EPSG:4326 image; MapLibre raster tiles
+# perform the geographic reprojection correctly, including the globe projection.
+from math import atan, sinh, pi
+
+source = np.asarray(Image.open(OUT).convert("RGBA"))
+height, width = source.shape[:2]
+tile_size = 256
+TILE_ROOT = OUT.parent / "tiles"
+if TILE_ROOT.exists():
+    import shutil
+    shutil.rmtree(TILE_ROOT)
+for z in range(0, 5):
+    n = 1 << z
+    world = tile_size * n
+    for tx in range(n):
+        for ty in range(n):
+            px = tx * tile_size + np.arange(tile_size, dtype=np.float64) + 0.5
+            py = ty * tile_size + np.arange(tile_size, dtype=np.float64) + 0.5
+            lon = px / world * 360.0 - 180.0
+            merc_y = 1.0 - 2.0 * py / world
+            lat = np.degrees(np.arctan(np.sinh(np.pi * merc_y)))
+            sx = np.clip(np.rint((lon + 180.0) / 360.0 * (width - 1)).astype(np.int32), 0, width - 1)
+            sy = np.clip(np.rint((90.0 - lat) / 180.0 * (height - 1)).astype(np.int32), 0, height - 1)
+            tile = source[sy[:, None], sx[None, :]]
+            if not np.any(tile[..., 3]):
+                continue
+            tile_path = TILE_ROOT / str(z) / str(tx) / f"{ty}.png"
+            tile_path.parent.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(tile, mode="RGBA").save(tile_path, optimize=True)
+print(f"Created XYZ raster tiles at {TILE_ROOT} (zoom 0–4)")
