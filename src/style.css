@@ -251,3 +251,14 @@
 .cloud-mask-legend p{margin:2px 0;color:#c1d0dd;font-size:9px;line-height:1.45}
 .cloud-mask-legend>small{font-size:8px;line-height:1.4;color:#91a7bb}
 @media(max-width:700px){.cloud-ir-labels{font-size:7px}.cloud-mask-legend p{font-size:8px}.cloud-mask-legend>small{font-size:7px}}
+
+
+/* End-user legend for interpreting the global satellite cloud image. */
+.cloud-key{display:flex;align-items:flex-start;gap:7px;margin:5px 0;color:#d4e0ea;font-size:9px;line-height:1.35}
+.cloud-key i{display:block;flex:0 0 15px;width:15px;height:15px;border:1px solid #ffffff66;border-radius:3px}
+.cloud-key-dark{background:#24282d}
+.cloud-key-mid{background:#858b91}
+.cloud-key-bright{background:#f0f2f4}
+.cloud-mask-legend p{margin:6px 0 4px;color:#c1d0dd;font-size:9px;line-height:1.4}
+.cloud-mask-legend>small{font-size:8px;line-height:1.35;color:#91a7bb}
+@media(max-width:700px){.cloud-key{font-size:8px}.cloud-mask-legend p{font-size:8px}.cloud-mask-legend>small{font-size:7px}}
