@@ -13,7 +13,7 @@ An independent, mobile-first browser application that combines public informatio
 - **Weather warnings:** official DWD warnings (Germany).
 - **Natural events:** USGS earthquakes and NASA EONET wildfire/volcano event feeds.
 - **Air traffic:** aircraft positions and details from ADSB.lol; the published snapshot is refreshed by GitHub Actions.
-- **Maritime traffic:** vessel positions and details via Open Waters AIS.
+- **Maritime traffic:** vessel positions and details via Open Waters AIS; ship photos are shown only when matched conservatively through Wikimedia Commons' direct IMO category or an exact vessel-name match.
 - **Space:** current ISS position.
 - **Navigation:** place search via OpenStreetMap Nominatim, selectable event/object details, map-language and interface-language controls (German, English, Spanish).
 - **Responsive interface:** desktop and mobile layouts, contextual layer information and legends.
