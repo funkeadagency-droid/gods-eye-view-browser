@@ -34,6 +34,16 @@ jobs:
             echo "SatWeave preview unchanged; no commit needed."
           else
             git commit -m "data: refresh SatWeave global satellite preview"
-            git pull --rebase origin main
-            git push
+            # GitHub API commits and this data-refresh job can update main concurrently.
+            # Rebase and retry the push instead of failing on a moved branch ref.
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin main
+              if git push; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying after fetching the latest main."
+              sleep 3
+            done
+            echo "Could not publish SatWeave data after 5 attempts."
+            exit 1
           fi
