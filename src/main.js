@@ -308,7 +308,7 @@ function updateShipCount(){
 }
 const shipPhotoCacheKey = name => 'gods-eye-ship-photo:' + name.toLowerCase().trim();
 async function loadShipPhoto(name, mmsi, imo){
-  const key='gods-eye-ship-photo-v2-imo-'+(imo||'none')+'-'+mmsi;
+  const key='gods-eye-ship-photo-v3-imo-'+(imo||'none')+'-'+mmsi;
   const target=document.getElementById('ship-photo-'+mmsi);
   if(!target)return;
   const lang=uiLanguageSelect.value;
@@ -384,23 +384,10 @@ async function loadShipPhoto(name, mmsi, imo){
   current.innerHTML='<div class="ship-photo-gallery">'+photos.map((photo,index)=>'<a class="ship-photo-link" href="'+safeUrl(photo.source)+'" target="_blank" rel="noopener"><img class="ship-photo-image" src="'+safeUrl(photo.url)+'" alt="'+escapeHtml(name)+'" loading="lazy"><span>'+escapeHtml(photo.artist)+(photo.license?' · '+escapeHtml(photo.license):'')+'</span></a>').join('')+'</div><a class="ship-photo-more" href="'+searchUrl+'" target="_blank" rel="noopener">'+label('Weitere Schiffsfotos auf Wikimedia Commons','More vessel photos on Wikimedia Commons','Más fotos del buque en Wikimedia Commons')+' ↗</a>';
   current.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.closest('a')?.remove(),{once:true}));
 }
-async function showShipDetails(feature){
-  const raw=feature.properties||{};
-  const mmsi=String(raw.mmsi||feature.id||'');
-  if(!/^\d{9}$/.test(mmsi))return;
-  selectedShipMmsi=mmsi;
+function renderShipDetails(p,mmsi,baseName){
   const lang=uiLanguageSelect.value,label=(de,en,es)=>lang==='en'?en:lang==='es'?es:de;
   const unavailable=label('Nicht verfügbar','Unavailable','No disponible');
-  const val=(v,s='')=>v!==undefined&&v!==null&&v!==''?escapeHtml(String(v)+s):unavailable;
-  const baseName=raw.name||label('Unbekanntes Schiff','Unknown vessel','Buque desconocido');
-  renderDetails('<div class="tag">OPEN WATERS AIS · LIVE AIS</div><h3>'+escapeHtml(baseName)+'</h3><div class="big-value">'+escapeHtml(mmsi)+'</div><div class="ship-photo" id="ship-photo-'+escapeHtml(mmsi)+'"><div class="aircraft-photo-loading">'+label('Schiffsfoto wird gesucht …','Looking up vessel photo …','Buscando foto del buque …')+'</div></div><div class="source-status">'+label('Lade Schiffsdaten …','Loading vessel details …','Cargando datos del buque …')+'</div>');
-  let p={...raw};
-  try{
-    const response=await fetch('https://ais.openwaters.io/v1/vessels/'+encodeURIComponent(mmsi),{cache:'no-store',signal:AbortSignal.timeout(10000)});
-    if(!response.ok)throw new Error('AIS HTTP '+response.status);
-    const data=await response.json();p={...raw,...(data.properties||{})};
-  }catch(error){console.warn('Vessel detail lookup failed:',error);}
-  if(selectedShipMmsi!==mmsi)return;
+  const val=(v,suffix='')=>v!==undefined&&v!==null&&v!==''?escapeHtml(String(v)+suffix):unavailable;
   const details=p.particulars||{};
   const age=Number.isFinite(Number(p.age_s))?Math.max(0,Number(p.age_s)):null;
   const ageText=age===null?unavailable:age<60?Math.round(age)+' s':age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h';
@@ -420,9 +407,39 @@ async function showShipDetails(feature){
     [label('LETZTES AIS-SIGNAL','LAST AIS REPORT','ÚLTIMO INFORME AIS'),ageText],
     [label('DATENQUELLE','DATA SOURCE','FUENTE'),p.source]
   ];
-  const html='<div class="tag">OPEN WATERS AIS · '+label('SCHIFFSVERKEHR','MARITIME TRAFFIC','TRÁFICO MARÍTIMO')+'</div><h3>'+escapeHtml(p.name||baseName)+'</h3><div class="big-value">'+escapeHtml(mmsi)+'</div><div class="ship-photo" id="ship-photo-'+escapeHtml(mmsi)+'"><div class="aircraft-photo-loading">'+label('Schiffsfoto wird gesucht …','Looking up vessel photo …','Buscando foto del buque …')+'</div></div><dl>'+rows.map(([k,v])=>'<dt>'+escapeHtml(k)+'</dt><dd>'+val(v)+'</dd>').join('')+'</dl><small class="aircraft-note">'+label('AIS-Positionen können verzögert oder unvollständig sein. Nicht für Navigation oder Sicherheitsentscheidungen verwenden.','AIS positions may be delayed or incomplete. Do not use for navigation or safety decisions.','Las posiciones AIS pueden estar retrasadas o incompletas. No usar para navegación ni seguridad.')+'</small><a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters AIS · '+label('Datenquelle öffnen','Open data source','Abrir fuente de datos')+' ↗</a>';
+  const photoState=String(p.imo||details.imo||details.IMO||p.IMO||'').replace(/[^0-9]/g,'')
+    ?label('Schiffsfoto wird gesucht …','Looking up vessel photo …','Buscando foto del buque …')
+    :label('Prüfe Schiffsidentifikation …','Checking vessel identification …','Comprobando identificación del buque …');
+  const html='<div class="tag">OPEN WATERS AIS · '+label('SCHIFFSVERKEHR','MARITIME TRAFFIC','TRÁFICO MARÍTIMO')+'</div><h3>'+escapeHtml(p.name||baseName)+'</h3><div class="big-value">'+escapeHtml(mmsi)+'</div><div class="ship-photo" id="ship-photo-'+escapeHtml(mmsi)+'"><div class="aircraft-photo-loading">'+photoState+'</div></div><dl>'+rows.map(([k,v])=>'<dt>'+escapeHtml(k)+'</dt><dd>'+val(v)+'</dd>').join('')+'</dl><small class="aircraft-note">'+label('AIS-Positionen können verzögert oder unvollständig sein. Nicht für Navigation oder Sicherheitsentscheidungen verwenden.','AIS positions may be delayed or incomplete. Do not use for navigation or safety decisions.','Las posiciones AIS pueden estar retrasadas o incompletas.')+'</small><a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters AIS · '+label('Datenquelle öffnen','Open data source','Abrir fuente de datos')+' ↗</a>';
   renderDetails(html);
-  const imo=String(p.imo||details.imo||details.IMO||p.IMO||'').replace(/[^0-9]/g,'');
+}
+async function showShipDetails(feature){
+  const raw=feature.properties||{};
+  const mmsi=String(raw.mmsi||feature.id||'');
+  if(!/^\\d{9}$/.test(mmsi))return;
+  selectedShipMmsi=mmsi;
+  const baseName=raw.name||(uiLanguageSelect.value==='en'?'Unknown vessel':uiLanguageSelect.value==='es'?'Buque desconocido':'Unbekanntes Schiff');
+  let p={...raw};
+  // Open the information panel immediately; enrichment must never block the click response.
+  renderShipDetails(p,mmsi,baseName);
+  let imo=String(p.imo||p.IMO||'').replace(/[^0-9]/g,'');
+  if(imo)loadShipPhoto(String(p.name||baseName),mmsi,imo);
+  try{
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),9000);
+    try{
+      const response=await fetch('https://ais.openwaters.io/v1/vessels/'+encodeURIComponent(mmsi),{cache:'no-store',signal:controller.signal});
+      if(!response.ok)throw new Error('AIS HTTP '+response.status);
+      const data=await response.json();
+      const enriched=data.properties||data.vessel||data;
+      if(enriched&&typeof enriched==='object')p={...raw,...enriched};
+    }finally{clearTimeout(timeout);}
+  }catch(error){console.warn('Vessel detail lookup failed:',error);}
+  if(selectedShipMmsi!==mmsi)return;
+  renderShipDetails(p,mmsi,baseName);
+  const particulars=p.particulars||{};
+  imo=String(p.imo||particulars.imo||particulars.IMO||p.IMO||'').replace(/[^0-9]/g,'');
+  // Always settle the photo area, including missing IMO data and failed AIS lookups.
   loadShipPhoto(String(p.name||baseName),mmsi,imo);
 }
 function showDetails(feature) {
