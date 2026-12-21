@@ -27,7 +27,7 @@ Empfohlener kommerzieller Start-Stack:
 |---|---|---|---|
 | Wettervorhersage am Kartenpunkt | Open-Meteo Commercial API | Standard: 1 Mio. API-Aufrufe/Monat; Professional: 5 Mio.; Enterprise: 50 Mio.+. Die aktuelle Preisseite veröffentlicht in der Tarifübersicht keinen konkreten Betrag. Historisch veröffentlichte Preise von 29 USD (Standard) und 99 USD (Professional) sind kein bestätigter aktueller Tarif. | Standard budgetieren: **30–50 USD/Monat als vorläufige Rückstellung**. Vor Bestellung verbindliches Angebot prüfen. |
 | Wolken, Wasserdampf, globale Satellitenvisualisierungen | SSEC RealEarth (UW–Madison) | Öffentliche Nutzung der Visualisierungen/API laut Nutzungsbedingungen kostenlos; keine Verfügbarkeitsgarantie. Global Infrared (`globalir`) und Global Visible (transparent Night, `globalvis-tsp`) bilden ein globales Tag-/Nacht-Komposit aus mehreren Satelliten; Aktualisierung stündlich. | **0 USD**; Attribution „Source: SSEC RealEarth, UW-Madison“. |
-| Regionale Satellitenbilder | EUMETSAT EUMETView · MTG GeoColour RGB | Öffentlicher WMS-Layer; Produktdaten CC BY 4.0 laut EUMETSAT-Katalog. Reprojektion durch den WMS in EPSG:3857; Produktabdeckung regional, nicht global. | **0 USD** als Planungswert; Attribution EUMETSAT und NASA (Black Marble); keine SLA-Zusage. |
+| Regionale Satellitenbilder | EUMETSAT EUMETView · MTG True Colour RGB | Öffentlicher WMS-Layer; Produktdaten CC BY 4.0 laut EUMETSAT-Katalog. Reprojektion durch den WMS in EPSG:3857; Tageslichtprodukt mit regionaler Abdeckung, transparent über dem globalen RealEarth-Bild. | **0 USD** als Planungswert; Attribution EUMETSAT; keine SLA-Zusage. |
 | Satellitenbilder / globale Erdbeobachtung | NASA GIBS | Öffentliche Visualisierungsdienste; kein API-Preis ausgewiesen. | **0 USD**; NASA-Acknowledgement und produktspezifische Hinweise beachten. Kein Ersatz für hochauflösende kommerzielle Tasking-Bilder. |
 | Deutsches Regenradar | DWD Open Data / Geodienste | Viele Open-Data-Leistungen entgeltfrei; Lizenz/Datensatzbedingungen beachten. | **0 EUR** für geeignete offene Datensätze. Abdeckung primär Deutschland. |
 | Globales Regenradar | RainViewer API | Kostenlos nur für private, Bildungs- und kleine Community-Nutzung. Kommerzielle Integration nur nach individueller Vereinbarung; Preis nicht öffentlich. | **Nicht als kommerziell freigegeben einplanen.** Angebot einholen oder lizenzierte Alternative verwenden. |
@@ -104,7 +104,7 @@ Das Zielprodukt hat bewusst keinen festen Gesamtbetrag: Radar-, Satelliten- und 
 4. **FlyItalyADSB:** Kommerzielle Nutzung ist innerhalb der Tarifgrenzen erlaubt. CC BY-SA 4.0 Attribution und Share-Alike-Regeln für abgeleitete Datensätze beachten. Echtzeit-Weiterverkauf als Feed/API ist ohne schriftliche Vereinbarung untersagt.
 5. **GitHub Pages:** GitHub untersagt die Nutzung als kostenloses Hosting für kommerzielle Websites, E-Commerce oder kommerzielle SaaS-Angebote. Vor kostenpflichtigem Launch auf geeignetes Hosting wechseln.
 6. **Nominatim:** Maximal 1 Anfrage/Sekunde pro gesamter Anwendung; keine Autovervollständigung. Für größere Nutzerzahlen nicht als unbeschränkt skalierbare Geocoding-Lösung behandeln.
-7. **EUMETSAT MTG GeoColour:** Produktdaten im Katalog mit CC BY 4.0 ausgewiesen. Bei externer Darstellung sind EUMETSAT und NASA zu nennen. GeoColour ist regional begrenzt (MTG über 0° Länge) und darf nicht als globale Satellitenabdeckung beworben werden. Für die globale Tag-/Nachtansicht werden RealEarth `globalvis-tsp` (tagsüber) und `globalir` (nachts) kombiniert. Wikimedia-Schiffsfotos werden nur aus der direkten IMO-Kategorie bzw. mit strengem Namensabgleich übernommen; bei Unsicherheit wird kein Bild angezeigt.
+7. **EUMETSAT MTG True Colour:** Produktdaten im Katalog mit CC BY 4.0 ausgewiesen. Bei externer Darstellung EUMETSAT nennen. Das Tageslichtprodukt ist regional begrenzt (MTG über 0° Länge) und wird transparent über dem globalen RealEarth-Bild dargestellt. GeoColour wird bewusst nicht verwendet, weil dessen statischer NASA-Black-Marble-Nachthintergrund die globale Live-Ansicht verdeckt. Für die globale Tag-/Nachtansicht werden RealEarth `globalvis-tsp` (tagsüber) und `globalir` (nachts) kombiniert. Wikimedia-Schiffsfotos werden nur aus der direkten IMO-Kategorie bzw. mit strengem Namensabgleich übernommen; bei Unsicherheit wird kein Bild angezeigt.
 8. **OpenSky:** Keine kommerzielle Nutzung ohne schriftliche Lizenz.
 9. **AISstream:** Dienst endet am 31.12.2026; nicht neu integrieren und bestehende Abhängigkeiten entfernen, falls noch vorhanden.
 
@@ -135,7 +135,7 @@ Das Zielprodukt hat bewusst keinen festen Gesamtbetrag: Radar-, Satelliten- und 
 - Open-Meteo Terms: https://open-meteo.com/en/terms
 - SSEC RealEarth Terms: https://www.ssec.wisc.edu/realearth/terms-of-use/
 - SSEC RealEarth Global Composites (`globalvis-tsp`, `globalir`): https://realearth.ssec.wisc.edu/products/
-- EUMETSAT MTG GeoColour product: https://user.eumetsat.int/catalogue/EO%3AEUM%3ADAT%3A0913
+- EUMETSAT MTG True Colour product: https://view.eumetsat.int/productviewer/productDetails/mtg_fd%3Argb_truecolour?v=default
 - EUMETView WMS: https://view.eumetsat.int/geoserver/wms
 - NASA GIBS API Docs: https://nasa-gibs.github.io/gibs-api-docs/
 - DWD Open Data: https://opendata.dwd.de/
