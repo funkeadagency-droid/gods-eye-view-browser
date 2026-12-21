@@ -994,8 +994,8 @@ $('toggle-weather').addEventListener('change', () => {syncLayer('weather');if($(
 $('toggle-clouds').addEventListener('change',()=>setCloudLayer($('toggle-clouds').checked));
 $('toggle-water-vapor').addEventListener('change',()=>setWaterVaporLayer($('toggle-water-vapor').checked));
 $('toggle-global-rain').addEventListener('change',()=>setGlobalRainLayer($('toggle-global-rain').checked));
-$('toggle-natural-satellite').addEventListener('change',()=>{const enabled=$('toggle-natural-satellite').checked;if(enabled){$('toggle-mtg-geocolour').checked=false;setMtgGeoColourLayer(false);}setNaturalSatelliteLayer(enabled);});
-$('toggle-mtg-geocolour').addEventListener('change',()=>{const enabled=$('toggle-mtg-geocolour').checked;if(enabled){$('toggle-natural-satellite').checked=false;setNaturalSatelliteLayer(false);}setMtgGeoColourLayer(enabled);});
+$('toggle-natural-satellite').addEventListener('change',()=>setNaturalSatelliteLayer($('toggle-natural-satellite').checked));
+$('toggle-mtg-geocolour').addEventListener('change',()=>setMtgGeoColourLayer($('toggle-mtg-geocolour').checked));
 $('toggle-radar').addEventListener('change',()=>{const enabled=$('toggle-radar').checked;$('radar-legend').hidden=!enabled;if(enabled)loadRainRadar();else if(map.getLayer('weather-radar-layer'))map.setLayoutProperty('weather-radar-layer','visibility','none');syncLegendPositions();});
 $('toggle-weather-warnings').addEventListener('change',()=>setDwdWarningsLayer($('toggle-weather-warnings').checked));
 $('toggle-fires').addEventListener('change', () => syncLayer('wildfires'));
