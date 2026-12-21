@@ -229,3 +229,11 @@
 .scale-labels span{white-space:nowrap}
 .weather-scale-legend>span{font-size:9px;color:#9eb2c4}
 @media(max-width:700px){.weather-scale-legend{min-width:195px}.scale-labels{font-size:7px}.weather-scale-legend>span{font-size:8px}}
+
+/* Cloud-top temperature and DWD warning legends */
+.cloud-scale{background:linear-gradient(90deg,#777777 0%,#6b607f 12%,#594b9b 25%,#3159ae 38%,#39a9c5 50%,#55b96a 62%,#d0d64b 74%,#f0a13c 87%,#8f172d 100%)}
+.warning-legend{min-width:220px;gap:5px}
+.warning-key{display:flex;align-items:center;gap:7px;font-size:9px;color:#d7e3ed}
+.warning-swatch{display:inline-block;width:11px;height:11px;border:1px solid #ffffff88;border-radius:2px;flex:0 0 11px}
+.warning-yellow{background:#f2d45a}.warning-orange{background:#f49a42}.warning-red{background:#f05b62}.warning-purple{background:#c65be8}
+.warning-legend>small{font-size:8px;line-height:1.35;color:#9eb2c4}
