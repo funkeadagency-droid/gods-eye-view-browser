@@ -306,7 +306,7 @@ function updateShipCount(){
 }
 const shipPhotoCacheKey = name => 'gods-eye-ship-photo:' + name.toLowerCase().trim();
 async function loadShipPhoto(name, mmsi, imo){
-  const key='gods-eye-ship-photo-v3-imo-'+(imo||'none')+'-'+mmsi;
+  const key='gods-eye-ship-photo-v4-imo-'+(imo||'none')+'-'+mmsi;
   const targets=Array.from(document.querySelectorAll('[id="ship-photo-'+mmsi+'"]'));
   if(!targets.length)return;
   const updateTargets=html=>targets.forEach(target=>{target.innerHTML=html;});
@@ -323,51 +323,64 @@ async function loadShipPhoto(name, mmsi, imo){
     const cached=localStorage.getItem(key);
     if(cached){
       const entry=JSON.parse(cached);
-      if(entry&&Date.now()-entry.savedAt<7*24*60*60*1000)record=entry.record||null;
+      // Only reuse positive results. Empty/error results are retried instead of being frozen for a week.
+      if(entry&&Date.now()-entry.savedAt<7*24*60*60*1000&&Array.isArray(entry.record?.photos)&&entry.record.photos.length)record=entry.record;
     }
   }catch{}
   const api='https://commons.wikimedia.org/w/api.php';
-  const getMembers=async(category)=>{
+  const apiQuery=async params=>{
     const u=new URL(api);
-    u.search=new URLSearchParams({action:'query',list:'categorymembers',cmtitle:category,cmtype:'file|subcat',cmlimit:'100',format:'json',origin:'*'}).toString();
+    u.search=new URLSearchParams({...params,format:'json',origin:'*'}).toString();
     const r=await fetch(u.toString(),{cache:'no-store',signal:AbortSignal.timeout(12000)});
-    if(!r.ok)throw new Error('Commons category HTTP '+r.status);
-    const j=await r.json();
-    return j.query?.categorymembers||[];
+    if(!r.ok)throw new Error('Commons API HTTP '+r.status);
+    return r.json();
   };
   if(!record){
     try{
+      const getMembers=async category=>{
+        const j=await apiQuery({action:'query',list:'categorymembers',cmtitle:category,cmtype:'file|subcat',cmlimit:'100'});
+        return j.query?.categorymembers||[];
+      };
+      // IMO categories are the strongest match. Search by ship name is a fallback for
+      // Commons files that are tagged with the ship category but not the IMO category.
       const roots=await getMembers('Category:IMO '+imo);
       const files=roots.filter(x=>x.ns===6);
-      const firstLevel=roots.filter(x=>x.ns===14).slice(0,12);
+      const firstLevel=roots.filter(x=>x.ns===14).slice(0,20);
       const childResults=await Promise.all(firstLevel.map(x=>getMembers(x.title).catch(()=>[])));
-      for(const group of childResults){
-        files.push(...group.filter(x=>x.ns===6));
-      }
-      const secondLevel=childResults.flat().filter(x=>x.ns===14).slice(0,16);
+      childResults.forEach(group=>files.push(...group.filter(x=>x.ns===6)));
+      const secondLevel=childResults.flat().filter(x=>x.ns===14).slice(0,30);
       const secondResults=await Promise.all(secondLevel.map(x=>getMembers(x.title).catch(()=>[])));
-      for(const group of secondResults)files.push(...group.filter(x=>x.ns===6));
-      const unique=[...new Map(files.map(x=>[x.title,x])).values()].slice(0,60);
-      if(unique.length){
-        const u=new URL(api);
-        u.search=new URLSearchParams({action:'query',titles:unique.map(x=>x.title).join('|'),prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'900',format:'json',origin:'*'}).toString();
-        const r=await fetch(u.toString(),{cache:'no-store',signal:AbortSignal.timeout(12000)});
-        if(!r.ok)throw new Error('Commons imageinfo HTTP '+r.status);
-        const j=await r.json();
+      secondResults.forEach(group=>files.push(...group.filter(x=>x.ns===6)));
+      const categoryTitles=[...new Set(files.map(x=>x.title))];
+      let searchTitles=[];
+      const shipName=String(name||'').trim();
+      if(shipName){
+        const search=await apiQuery({action:'query',list:'search',srsearch:'"'+shipName+'"',srnamespace:'6',srlimit:'50'});
+        searchTitles=(search.query?.search||[]).map(x=>x.title);
+      }
+      const allTitles=[...new Set([...categoryTitles,...searchTitles])].slice(0,100);
+      let photos=[];
+      if(allTitles.length){
+        const j=await apiQuery({action:'query',titles:allTitles.join('|'),prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'900'});
         const pages=Object.values(j.query?.pages||{});
-        const photos=pages.filter(x=>x.imageinfo?.[0]?.thumburl).map(x=>{
+        photos=pages.filter(x=>x.imageinfo?.[0]?.thumburl).map(x=>{
           const info=x.imageinfo[0],meta=info.extmetadata||{};
-          const clean=v=>String(v||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&#160;/g,' ').replace(/\s+/g,' ').trim();
+          const clean=v=>String(v||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&#160;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/\s+/g,' ').trim();
           return {title:x.title,url:info.thumburl,source:info.descriptionurl,artist:clean(meta.Artist?.value)||'Wikimedia Commons',license:clean(meta.LicenseShortName?.value)||'',description:clean(meta.ImageDescription?.value)};
         });
-        const nameTokens=String(name||'').toLowerCase().replace(/[^a-z0-9äöüß ]/gi,' ').split(/\s+/).filter(x=>x.length>2);
-        const ranked=photos.map(photo=>{
-          const text=(photo.title+' '+photo.description).toLowerCase();
-          return {...photo,score:nameTokens.reduce((n,t)=>n+(text.includes(t)?1:0),0)};
-        }).filter(x=>x.score>0).sort((x,y)=>y.score-x.score);
-        record={photos:ranked.slice(0,4)};
-      }else record={photos:[]};
-      localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),record}));
+      }
+      const tokens=shipName.toLowerCase().replace(/[^a-z0-9äöüß ]/gi,' ').split(/\s+/).filter(x=>x.length>2);
+      const categorySet=new Set(categoryTitles);
+      const ranked=photos.map(photo=>{
+        const text=(photo.title+' '+photo.description).toLowerCase();
+        const score=tokens.reduce((n,t)=>n+(text.includes(t)?1:0),0);
+        return {...photo,score,verifiedByImo:categorySet.has(photo.title)};
+      }).filter(photo=>photo.verifiedByImo||photo.score>=Math.min(2,tokens.length))
+        .sort((x,y)=>Number(y.verifiedByImo)-Number(x.verifiedByImo)||y.score-x.score);
+      record={photos:ranked.slice(0,6)};
+      // Cache only successful matches. A temporary API issue or incomplete category
+      // must not suppress a later successful lookup.
+      if(record.photos.length)localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),record}));
     }catch(error){
       console.warn('Wikimedia vessel photo lookup failed:',error);
       record={error:true,photos:[]};
@@ -380,7 +393,7 @@ async function loadShipPhoto(name, mmsi, imo){
     updateTargets('<div class="ship-photo-empty">'+(record.error?label('Wikimedia Commons ist momentan nicht erreichbar.','Wikimedia Commons is temporarily unavailable.','Wikimedia Commons no está disponible temporalmente.'):empty)+'</div><a class="ship-photo-link" href="'+searchUrl+'" target="_blank" rel="noopener">'+label('Schiffsfotos und IMO-Kategorie öffnen','Open vessel photos and IMO category','Abrir fotos y categoría IMO')+' ↗</a>');
     return;
   }
-  updateTargets('<div class="ship-photo-gallery">'+photos.map((photo,index)=>'<a class="ship-photo-link" href="'+safeUrl(photo.source)+'" target="_blank" rel="noopener"><img class="ship-photo-image" src="'+safeUrl(photo.url)+'" alt="'+escapeHtml(name)+'" loading="lazy"><span>'+escapeHtml(photo.artist)+(photo.license?' · '+escapeHtml(photo.license):'')+'</span></a>').join('')+'</div><a class="ship-photo-more" href="'+searchUrl+'" target="_blank" rel="noopener">'+label('Weitere Schiffsfotos auf Wikimedia Commons','More vessel photos on Wikimedia Commons','Más fotos del buque en Wikimedia Commons')+' ↗</a>');
+  updateTargets('<div class="ship-photo-gallery">'+photos.map(photo=>'<a class="ship-photo-link" href="'+safeUrl(photo.source)+'" target="_blank" rel="noopener"><img class="ship-photo-image" src="'+safeUrl(photo.url)+'" alt="'+escapeHtml(name)+'" loading="lazy"><span>'+escapeHtml(photo.artist)+(photo.license?' · '+escapeHtml(photo.license):'')+'</span></a>').join('')+'</div><a class="ship-photo-more" href="'+searchUrl+'" target="_blank" rel="noopener">'+label('Weitere Schiffsfotos auf Wikimedia Commons','More vessel photos on Wikimedia Commons','Más fotos del buque en Wikimedia Commons')+' ↗</a>');
   currentTargets.forEach(current=>current.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.closest('a')?.remove(),{once:true})));
 }
 function renderShipDetails(p,mmsi,baseName){
