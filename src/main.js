@@ -752,7 +752,7 @@ function setMtgGeoColourLayer(enabled){
   if(!map.getSource('mtg-geocolour-source'))map.addSource('mtg-geocolour-source',{type:'raster',tiles:[tile],tileSize:256,bounds:[-77,-77,77,77],maxzoom:8,attribution:'GeoColour RGB © EUMETSAT · night background © NASA Black Marble'});
   if(!map.getLayer('mtg-geocolour-layer'))map.addLayer({id:'mtg-geocolour-layer',type:'raster',source:'mtg-geocolour-source',paint:{'raster-opacity':0.88}},'earthquake-points');
   else map.setLayoutProperty('mtg-geocolour-layer','visibility','visible');
-  $('mtg-geocolour-status').textContent=weatherLabel('EUMETSAT · MTG GeoColour · ca. alle 10 Min.','EUMETSAT · MTG GeoColour · approx. every 10 min','EUMETSAT · MTG GeoColour · aprox. cada 10 min');
+  $('mtg-geocolour-status').textContent=weatherLabel('EUMETSAT · MTG · regionaler Ausschnitt · ca. 10 Min.','EUMETSAT · MTG · regional view · approx. 10 min','EUMETSAT · MTG · vista regional · aprox. 10 min');
   syncLegendPositions();
 }
 async function loadRainRadar(){
