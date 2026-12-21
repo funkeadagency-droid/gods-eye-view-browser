@@ -34,5 +34,6 @@ jobs:
             echo "SatWeave preview unchanged; no commit needed."
           else
             git commit -m "data: refresh SatWeave global satellite preview"
+            git pull --rebase origin main
             git push
           fi
