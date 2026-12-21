@@ -748,7 +748,7 @@ function setEumetsatGeoColourLayer(enabled){
   if(!mapReady)return;
   // EUMETSAT MTG/FCI GeoColour WMS, requested in Web Mercator for MapLibre raster tiles.
   // Daylight uses true-colour RGB; night clouds use infrared over a static NASA Black Marble background.
-  const tile='https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.1.1&request=GetMap&layers=mtg_fd%3Argb_geocolour&styles=&format=image%2Fpng&transparent=true&srs=EPSG%3A3857&width=256&height=256&bbox={bbox-epsg-3857}';
+  const tile='https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&layers=mtg_fd%3Argb_geocolour&styles=&format=image%2Fpng&transparent=true&crs=EPSG%3A3857&width=256&height=256&bbox={bbox-epsg-3857}';
   if(!map.getSource('eumetsat-geocolour-source'))map.addSource('eumetsat-geocolour-source',{type:'raster',tiles:[tile],tileSize:256,attribution:'GeoColour RGB · EUMETSAT MTG/FCI · NASA Black Marble background · © EUMETSAT and NASA',maxzoom:8});
   if(!map.getLayer('eumetsat-geocolour-layer'))map.addLayer({id:'eumetsat-geocolour-layer',type:'raster',source:'eumetsat-geocolour-source',paint:{'raster-opacity':0.92}},'earthquake-points');
   else map.setLayoutProperty('eumetsat-geocolour-layer','visibility','visible');
