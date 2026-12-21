@@ -23,7 +23,6 @@ app.innerHTML = `
       <label class="layer precipitation-source"><span class="layer-icon global-rain">▧</span><span><b data-i18n="satelliteGlobal">Satellit · global</b><small id="global-rain-status" data-i18n="globalRainStatus">RealEarth · globale 1-Stunden-Schätzung</small></span><input id="toggle-global-rain" type="checkbox"></label>
       <div class="layer-group-title" data-i18n="satelliteImageryGroup">SATELLITENBILDER</div>
       <label class="layer"><span class="layer-icon satellite-view">◉</span><span><b data-i18n="naturalSatellite">Satellitenbild · global</b><small id="natural-satellite-status" data-i18n="naturalSatelliteStatus">RealEarth · globales Satellitenbild · stündlich</small></span><input id="toggle-natural-satellite" type="checkbox"></label>
-      <label class="layer"><span class="layer-icon satellite-view">◎</span><span><b data-i18n="eumetsatGeoColour">Satellit · Europa (MTG)</b><small id="eumetsat-geocolour-status" data-i18n="eumetsatGeoColourStatus">EUMETSAT · GeoColour · 1 km</small></span><input id="toggle-eumetsat-geocolour" type="checkbox"></label>
       <label class="layer precipitation-source"><span class="layer-icon radar">▦</span><span><b data-i18n="radarRegional">Radar · regional</b><small id="radar-status">RainViewer · letzte 2 Stunden</small></span><input id="toggle-radar" type="checkbox"></label>
       <label class="layer"><span class="layer-icon warning">⚠</span><span><b data-i18n="weatherWarnings">Amtliche Wetterwarnungen</b><small id="warning-status" data-i18n="warningGermanyOnly">DWD · Deutschland</small></span><input id="toggle-weather-warnings" type="checkbox"></label>
       <section id="warning-insight" class="layer-insight" hidden><div class="insight-head"><strong id="warning-summary-count">—</strong><span data-i18n="activeWarnings">Aktive Warnungen</span></div><small id="warning-source-status" class="source-status">DWD · lade Warnmeldungen …</small><div id="warning-event-list" class="event-list"><div class="event-empty" data-i18n="warningLoading">Warnmeldungen werden geladen …</div></div><small class="weather-source">Amtliche Daten: <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutscher Wetterdienst</a></small></section>
@@ -54,7 +53,7 @@ app.innerHTML = `
       <div id="water-vapor-legend" class="data-legend weather-scale-legend" hidden><strong data-i18n="waterVaporLegendTitle">WASSERDAMPF</strong><p data-i18n="waterVaporLegendText">Zeigt Feuchtigkeit in mittleren und oberen Luftschichten. Nicht mit Luftfeuchtigkeit am Boden verwechseln.</p><small>RealEarth · Produkt globalwv · <a href="https://wms.ssec.wisc.edu/products/" target="_blank" rel="noopener">Produktinfo</a></small></div>
       <div id="global-rain-legend" class="data-legend weather-scale-legend" hidden><strong data-i18n="globalRainLegendTitle">GLOBALER NIEDERSCHLAG</strong><p data-i18n="globalRainLegendText">Satellitengestützte Schätzung der Niederschlagsmenge über eine Stunde. Kein lokales Radarbild.</p><small data-i18n="globalRainCaution">CMORPH2 · Echtzeitproduktion laut Anbieter im Testbetrieb.</small><small>RealEarth · Produkt c2accum1hr · <a href="https://wms.ssec.wisc.edu/products/" target="_blank" rel="noopener">Produktinfo</a></small></div>
       <div id="natural-satellite-legend" class="data-legend weather-scale-legend" hidden><strong data-i18n="naturalSatelliteLegendTitle">SATELLITENBILD · GLOBAL</strong><p data-i18n="naturalSatelliteLegendText">Globale Aufnahme in natürlichen Farben. Auf der Nachtseite können Details fehlen oder dunkel erscheinen.</p><small>RealEarth · Produkt globalvis · <a href="https://wms.ssec.wisc.edu/products/" target="_blank" rel="noopener">Produktinfo</a></small></div>
-      <div id="eumetsat-geocolour-legend" class="data-legend weather-scale-legend" hidden><strong data-i18n="eumetsatGeoColourLegendTitle">EUMETSAT · GEOKOLOR</strong><p data-i18n="eumetsatGeoColourLegendText">Tagsüber natürliche Farben. Nachts werden Wolken aus Infrarotdaten dargestellt; der Hintergrund ist eine statische Nachtaufnahme. Abdeckung: Europa, Afrika und angrenzende Regionen.</p><small>MTG / FCI · 1 km · 10-Minuten-Bilder · CC BY 4.0 · <a href="https://view.eumetsat.int/productviewer/productDetails/mtg_fd%3Argb_geocolour?v=default" target="_blank" rel="noopener">Produktinfo</a></small><small>Contains modified EUMETSAT Meteosat data 2026 · NASA Black Marble background</small></div>
+      
       <div id="radar-legend" class="data-legend weather-scale-legend" hidden><strong data-i18n="rainRadar">REGENRADAR</strong><span data-i18n="radarScaleCaption">Niederschlagsintensität · qualitative Skala</span><div class="scale-gradient rain-scale"></div><div class="scale-labels"><span>Schwach</span><span>Mäßig</span><span>Stark</span><span>Sehr stark</span></div><small>Radar-Farbskala von RainViewer · <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Quelle</a></small></div><div id="warning-legend" class="data-legend warning-legend" hidden><strong data-i18n="weatherWarnings">WETTERWARNUNGEN</strong><span class="warning-key"><i class="warning-swatch warning-yellow"></i><b data-i18n="warningMinor">Gelb · Wetterwarnung</b></span><span class="warning-key"><i class="warning-swatch warning-orange"></i><b data-i18n="warningModerate">Orange · markantes Wetter</b></span><span class="warning-key"><i class="warning-swatch warning-red"></i><b data-i18n="warningSevere">Rot · Unwetterwarnung</b></span><span class="warning-key"><i class="warning-swatch warning-purple"></i><b data-i18n="warningExtreme">Violett · extremes Unwetter</b></span><small data-i18n="warningLegendNote">Die Farbe zeigt die DWD-Warnstufe. Details stehen in der jeweiligen Warnmeldung.</small><small>Warndaten: <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutscher Wetterdienst</a></small></div><div id="fire-legend" class="data-legend" hidden><strong>WALDBRÄNDE</strong><span><i class="legend-dot fire-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div id="volcano-legend" class="data-legend" hidden><strong>VULKANISCHE AKTIVITÄT</strong><span><i class="legend-dot volcano-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht" data-i18n-title="worldView">⌂</button><button id="compass-btn" class="compass-btn" type="button" title="Nach Norden ausrichten" data-i18n-title="resetNorth"><span class="compass-rotor"><span class="compass-n">N</span><span class="compass-needle" aria-hidden="true">↑</span></span></button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend data-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
   </main>
   <footer class="statusbar"><span id="status">Initialisiere Globus …</span><span id="updated">Warte auf Daten</span><span>BUILD 0.2.0</span></footer>
@@ -116,7 +115,7 @@ function syncLayer(layerKey) {
   syncLegendPositions();
 }
 function syncLegendPositions() {
-  const legends = ['quake-legend', 'fire-legend', 'volcano-legend', 'aircraft-legend', 'ships-legend', 'cloud-legend', 'water-vapor-legend', 'global-rain-legend', 'natural-satellite-legend', 'eumetsat-geocolour-legend', 'radar-legend', 'warning-legend'].map($).filter(el => el && !el.hidden);
+  const legends = ['quake-legend', 'fire-legend', 'volcano-legend', 'aircraft-legend', 'ships-legend', 'cloud-legend', 'water-vapor-legend', 'global-rain-legend', 'natural-satellite-legend', 'radar-legend', 'warning-legend'].map($).filter(el => el && !el.hidden);
   let offset = window.matchMedia('(max-width: 700px)').matches ? 10 : 14;
   for (const legend of legends) {
     legend.style.bottom = offset + 'px';
@@ -738,23 +737,6 @@ function setGlobalRainLayer(enabled){
 function setNaturalSatelliteLayer(enabled){
   setRealEarthLayer(enabled,{legend:'natural-satellite-legend',source:'natural-satellite-source',layer:'natural-satellite-layer',product:'globalvis',opacity:0.72,status:'natural-satellite-status',statusText:['RealEarth · Global Visible · natürliche Farben','RealEarth · Global Visible · natural color','RealEarth · Global Visible · color natural'],attribution:'Global Visible · University of Wisconsin–Madison SSEC RealEarth'});
 }
-function setEumetsatGeoColourLayer(enabled){
-  $('eumetsat-geocolour-legend').hidden=!enabled;
-  if(!enabled){
-    if(map.getLayer('eumetsat-geocolour-layer'))map.setLayoutProperty('eumetsat-geocolour-layer','visibility','none');
-    syncLegendPositions();
-    return;
-  }
-  if(!mapReady)return;
-  // EUMETSAT MTG/FCI GeoColour WMS, requested in Web Mercator for MapLibre raster tiles.
-  // Daylight uses true-colour RGB; night clouds use infrared over a static NASA Black Marble background.
-  const tile='https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&layers=mtg_fd%3Argb_geocolour&styles=&format=image%2Fpng&transparent=true&crs=EPSG%3A3857&width=256&height=256&bbox={bbox-epsg-3857}';
-  if(!map.getSource('eumetsat-geocolour-source'))map.addSource('eumetsat-geocolour-source',{type:'raster',tiles:[tile],tileSize:256,attribution:'Contains modified EUMETSAT Meteosat data 2026 · GeoColour RGB · NASA Black Marble background',maxzoom:8});
-  if(!map.getLayer('eumetsat-geocolour-layer'))map.addLayer({id:'eumetsat-geocolour-layer',type:'raster',source:'eumetsat-geocolour-source',paint:{'raster-opacity':0.92}},'earthquake-points');
-  else map.setLayoutProperty('eumetsat-geocolour-layer','visibility','visible');
-  $('eumetsat-geocolour-status').textContent=weatherLabel('EUMETSAT · MTG GeoColour · 1 km · alle 10 Min.','EUMETSAT · MTG GeoColour · 1 km · every 10 min','EUMETSAT · MTG GeoColour · 1 km · cada 10 min');
-  syncLegendPositions();
-}
 async function loadRainRadar(){
   if(!mapReady||!$('toggle-radar').checked)return;
   const lang=uiLanguageSelect.value;
@@ -963,7 +945,6 @@ $('toggle-clouds').addEventListener('change',()=>setCloudLayer($('toggle-clouds'
 $('toggle-water-vapor').addEventListener('change',()=>setWaterVaporLayer($('toggle-water-vapor').checked));
 $('toggle-global-rain').addEventListener('change',()=>setGlobalRainLayer($('toggle-global-rain').checked));
 $('toggle-natural-satellite').addEventListener('change',()=>setNaturalSatelliteLayer($('toggle-natural-satellite').checked));
-$('toggle-eumetsat-geocolour').addEventListener('change',()=>setEumetsatGeoColourLayer($('toggle-eumetsat-geocolour').checked));
 $('toggle-radar').addEventListener('change',()=>{const enabled=$('toggle-radar').checked;$('radar-legend').hidden=!enabled;if(enabled)loadRainRadar();else if(map.getLayer('weather-radar-layer'))map.setLayoutProperty('weather-radar-layer','visibility','none');syncLegendPositions();});
 $('toggle-weather-warnings').addEventListener('change',()=>setDwdWarningsLayer($('toggle-weather-warnings').checked));
 $('toggle-fires').addEventListener('change', () => syncLayer('wildfires'));
