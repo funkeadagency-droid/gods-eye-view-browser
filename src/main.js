@@ -15,7 +15,7 @@ app.innerHTML = `
       <div class="panel-heading"><span data-i18n="overview">GLOBALE ÜBERSICHT</span><span class="muted">01 / 06</span></div>
       <div class="section-title"><span data-i18n="layers">DATENEBENEN</span> <span class="layer-count">06</span></div>
       <div class="layer-group-title" data-i18n="naturalEvents">NATUREREIGNISSE</div>
-      <label class="layer"><span class="layer-icon quake">✳</span><span><b data-i18n="earthquakes">Erdbeben</b><small id="quake-period-label">USGS · letzte 24 Stunden</small></span><input id="toggle-quakes" type="checkbox" checked></label>
+      <label class="layer"><span class="layer-icon quake">✳</span><span><b data-i18n="earthquakes">Erdbeben</b><small id="quake-period-label">USGS · letzte 24 Stunden</small></span><input id="toggle-quakes" type="checkbox"></label>
       <section id="quake-insight" class="layer-insight" hidden><div class="insight-head"><strong id="quake-summary-count">—</strong><span id="quake-summary-period">24 Stunden</span></div><div class="filter-panel"><label><span data-i18n="timeRange">ZEITRAUM</span><select id="quake-period" aria-label="Erdbeben-Zeitraum"><option value="all_day">24 Stunden</option><option value="all_week">7 Tage</option><option value="all_month">30 Tage</option></select></label><label><span data-i18n="minMagnitude">MINDEST-MAGNITUDE</span><select id="quake-min-mag" aria-label="Mindest-Magnitude"><option value="0">Alle</option><option value="2">M 2+</option><option value="3">M 3+</option><option value="4">M 4+</option><option value="5">M 5+</option></select></label></div><small id="quake-source-status" class="source-status">Warte auf Daten</small><div id="quake-event-list" class="event-list"></div></section>
       <label class="layer"><span class="layer-icon fire">♨</span><span><b data-i18n="wildfires">Waldbrände</b><small id="wildfire-status">NASA EONET · Zeitfilter verfügbar</small></span><input id="toggle-fires" type="checkbox"></label>
       <section id="wildfire-insight" class="layer-insight" hidden><div class="insight-head"><strong id="wildfire-summary-count">—</strong><span data-i18n="eventsInPeriod">Ereignisse im Zeitraum</span></div><label class="single-filter"><span data-i18n="timeRange">ZEITRAUM</span><select id="wildfire-period"><option value="1">24 Stunden</option><option value="7" selected>7 Tage</option><option value="30">30 Tage</option></select></label><small id="wildfire-source-status" class="source-status">NASA EONET · Warte auf Daten</small><div id="wildfire-event-list" class="event-list"></div></section>
@@ -45,9 +45,9 @@ app.innerHTML = `
 const $ = id => document.getElementById(id);
 const setStatus = message => { $('status').textContent = message; };
 const UI_TEXT = {
-de:{overview:'GLOBALE ÜBERSICHT',quakes24:'ERDBEBEN · 24H',issStatus:'ISS-STATUS',layers:'DATENEBENEN',earthquakes:'Erdbeben',last24:'USGS · letzte 24 Stunden',spaceStation:'Internationale Raumstation',currentPosition:'ISS · aktuelle Position',wildfires:'Waldbrände',volcanoes:'Vulkane',selectedObject:'AUSGEWÄHLTES OBJEKT',selectMarker:'Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.',sourcesLive:'DATENQUELLEN DIREKT ABGEFRAGT',eventDetails:'EREIGNISDETAILS',selectEvent:'Wähle ein Ereignis aus.',searchPlaceholder:'Ort, Stadt oder Koordinaten suchen',search:'SUCHEN',quakePeriod:'ERDBEBEN-ZEITRAUM',minMagnitude:'MINDEST-MAGNITUDE',uiLabel:'OBERFLÄCHE',mapLabel:'KARTENSPRACHE',resetNorth:'Nach Norden ausrichten',naturalEvents:'NATUREREIGNISSE',space:'WELTRAUM',timeRange:'ZEITRAUM',eventsInPeriod:'EREIGNISSE IM ZEITRAUM',livePosition:'LIVE-POSITION',latitude:'BREITENGRAD',longitude:'LÄNGENGRAD',altitude:'HÖHE',velocity:'GESCHWINDIGKEIT',airTraffic:'LUFTVERKEHR',aircraft:'Flugzeuge',aircraftInView:'Flugzeuge im Kartenausschnitt',airborneOnly:'NUR IN DER LUFT',aircraftRefreshNote:'Europa: regionaler Live-Feed · weltweit: zusätzlich militärisch registrierte Flugzeuge · ADSB.lol',aircraftLiveLegend:'Live erfasste Flugzeuge',airPassenger:'Passagierflugzeuge',airCargo:'Frachtflugzeuge',airPrivate:'Privat / Business',airMilitary:'Militärflugzeuge',airHelicopter:'Hubschrauber',airOther:'Sonstige / unbekannt',maritime:'SEEVERKEHR',ships:'Schiffe',shipsInView:'Schiffe im Kartenausschnitt',shipsCoverageNote:'AIS-Empfang ist regional unterschiedlich und nicht vollständig. Nicht für Navigation geeignet.',shipPassenger:'Passagier',shipCargo:'Fracht',shipTanker:'Tanker',shipFishing:'Fischerei',shipLeisure:'Freizeit',shipOther:'Sonstige / unbekannt'},
-en:{overview:'GLOBAL OVERVIEW',quakes24:'EARTHQUAKES · 24H',issStatus:'ISS STATUS',layers:'DATA LAYERS',earthquakes:'Earthquakes',last24:'USGS · last 24 hours',spaceStation:'International Space Station',currentPosition:'ISS · current position',wildfires:'Wildfires',volcanoes:'Volcanoes',selectedObject:'SELECTED OBJECT',selectMarker:'Select a marker on the globe to view available information.',sourcesLive:'DATA SOURCES QUERIED DIRECTLY',eventDetails:'EVENT DETAILS',selectEvent:'Select an event.',searchPlaceholder:'Search place, city or coordinates',search:'SEARCH',quakePeriod:'EARTHQUAKE PERIOD',minMagnitude:'MINIMUM MAGNITUDE',uiLabel:'INTERFACE',mapLabel:'MAP LABELS',resetNorth:'Align to north',naturalEvents:'NATURAL EVENTS',space:'SPACE',timeRange:'TIME RANGE',eventsInPeriod:'EVENTS IN PERIOD',livePosition:'LIVE POSITION',latitude:'LATITUDE',longitude:'LONGITUDE',altitude:'ALTITUDE',velocity:'VELOCITY',airTraffic:'AIR TRAFFIC',aircraft:'Aircraft',aircraftInView:'Aircraft in map view',airborneOnly:'AIRBORNE ONLY',aircraftRefreshNote:'Europe: regional live feed · worldwide: additional military-registered aircraft · ADSB.lol',aircraftLiveLegend:'Aircraft detected live',airPassenger:'Passenger aircraft',airCargo:'Cargo aircraft',airPrivate:'Private / business',airMilitary:'Military aircraft',airHelicopter:'Helicopters',airOther:'Other / unknown',maritime:'MARITIME TRAFFIC',ships:'Ships',shipsInView:'Ships in map view',shipsCoverageNote:'AIS reception varies by region and is incomplete. Not for navigation.',shipPassenger:'Passenger',shipCargo:'Cargo',shipTanker:'Tankers',shipFishing:'Fishing',shipLeisure:'Leisure',shipOther:'Other / unknown'},
-es:{overview:'VISTA GLOBAL',quakes24:'TERREMOTOS · 24 H',issStatus:'ESTADO DE LA EEI',layers:'CAPAS DE DATOS',earthquakes:'Terremotos',last24:'USGS · últimas 24 horas',spaceStation:'Estación Espacial Internacional',currentPosition:'EEI · posición actual',wildfires:'Incendios forestales',volcanoes:'Volcanes',selectedObject:'OBJETO SELECCIONADO',selectMarker:'Selecciona un marcador del globo para ver la información disponible.',sourcesLive:'FUENTES DE DATOS CONSULTADAS DIRECTAMENTE',eventDetails:'DETALLES DEL EVENTO',selectEvent:'Selecciona un evento.',searchPlaceholder:'Buscar lugar, ciudad o coordenadas',search:'BUSCAR',quakePeriod:'PERÍODO DE TERREMOTOS',minMagnitude:'MAGNITUD MÍNIMA',uiLabel:'INTERFAZ',mapLabel:'IDIOMA DEL MAPA',resetNorth:'Orientar hacia el norte',naturalEvents:'FENÓMENOS NATURALES',space:'ESPACIO',timeRange:'PERÍODO',eventsInPeriod:'EVENTOS EN EL PERÍODO',livePosition:'POSICIÓN EN DIRECTO',latitude:'LATITUD',longitude:'LONGITUD',altitude:'ALTITUD',velocity:'VELOCIDAD',airTraffic:'TRÁFICO AÉREO',aircraft:'Aeronaves',aircraftInView:'Aeronaves en el área visible',airborneOnly:'SOLO EN VUELO',aircraftRefreshNote:'Europa: datos regionales en directo · mundial: aeronaves militares adicionales · ADSB.lol',aircraftLiveLegend:'Aeronaves detectadas en directo',airPassenger:'Aviones de pasajeros',airCargo:'Aviones de carga',airPrivate:'Privados / negocios',airMilitary:'Aeronaves militares',airHelicopter:'Helicópteros',airOther:'Otros / desconocidos',maritime:'TRÁFICO MARÍTIMO',ships:'Buques',shipsInView:'Buques en el área visible',shipsCoverageNote:'La recepción AIS varía según la región y es incompleta. No apta para navegación.',shipPassenger:'Pasajeros',shipCargo:'Carga',shipTanker:'Petroleros',shipFishing:'Pesca',shipLeisure:'Recreo',shipOther:'Otros / desconocidos'}
+de:{overview:'GLOBALE ÜBERSICHT',quakes24:'ERDBEBEN · 24H',issStatus:'ISS-STATUS',layers:'DATENEBENEN',earthquakes:'Erdbeben',last24:'USGS · letzte 24 Stunden',spaceStation:'Internationale Raumstation',currentPosition:'ISS · aktuelle Position',wildfires:'Waldbrände',volcanoes:'Vulkane',selectedObject:'AUSGEWÄHLTES OBJEKT',selectMarker:'Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.',sourcesLive:'DATENQUELLEN DIREKT ABGEFRAGT',eventDetails:'EREIGNISDETAILS',selectEvent:'Wähle ein Ereignis aus.',searchPlaceholder:'Ort, Schiff, Flugzeug, ISS, Vulkan oder Koordinaten suchen',search:'SUCHEN',quakePeriod:'ERDBEBEN-ZEITRAUM',minMagnitude:'MINDEST-MAGNITUDE',uiLabel:'OBERFLÄCHE',mapLabel:'KARTENSPRACHE',resetNorth:'Nach Norden ausrichten',naturalEvents:'NATUREREIGNISSE',space:'WELTRAUM',timeRange:'ZEITRAUM',eventsInPeriod:'EREIGNISSE IM ZEITRAUM',livePosition:'LIVE-POSITION',latitude:'BREITENGRAD',longitude:'LÄNGENGRAD',altitude:'HÖHE',velocity:'GESCHWINDIGKEIT',airTraffic:'LUFTVERKEHR',aircraft:'Flugzeuge',aircraftInView:'Flugzeuge im Kartenausschnitt',airborneOnly:'NUR IN DER LUFT',aircraftRefreshNote:'Europa: regionaler Live-Feed · weltweit: zusätzlich militärisch registrierte Flugzeuge · ADSB.lol',aircraftLiveLegend:'Live erfasste Flugzeuge',airPassenger:'Passagierflugzeuge',airCargo:'Frachtflugzeuge',airPrivate:'Privat / Business',airMilitary:'Militärflugzeuge',airHelicopter:'Hubschrauber',airOther:'Sonstige / unbekannt',maritime:'SEEVERKEHR',ships:'Schiffe',shipsInView:'Schiffe im Kartenausschnitt',shipsCoverageNote:'AIS-Empfang ist regional unterschiedlich und nicht vollständig. Nicht für Navigation geeignet.',shipPassenger:'Passagier',shipCargo:'Fracht',shipTanker:'Tanker',shipFishing:'Fischerei',shipLeisure:'Freizeit',shipOther:'Sonstige / unbekannt'},
+en:{overview:'GLOBAL OVERVIEW',quakes24:'EARTHQUAKES · 24H',issStatus:'ISS STATUS',layers:'DATA LAYERS',earthquakes:'Earthquakes',last24:'USGS · last 24 hours',spaceStation:'International Space Station',currentPosition:'ISS · current position',wildfires:'Wildfires',volcanoes:'Volcanoes',selectedObject:'SELECTED OBJECT',selectMarker:'Select a marker on the globe to view available information.',sourcesLive:'DATA SOURCES QUERIED DIRECTLY',eventDetails:'EVENT DETAILS',selectEvent:'Select an event.',searchPlaceholder:'Search places, ships, aircraft, ISS, volcanoes or coordinates',search:'SEARCH',quakePeriod:'EARTHQUAKE PERIOD',minMagnitude:'MINIMUM MAGNITUDE',uiLabel:'INTERFACE',mapLabel:'MAP LABELS',resetNorth:'Align to north',naturalEvents:'NATURAL EVENTS',space:'SPACE',timeRange:'TIME RANGE',eventsInPeriod:'EVENTS IN PERIOD',livePosition:'LIVE POSITION',latitude:'LATITUDE',longitude:'LONGITUDE',altitude:'ALTITUDE',velocity:'VELOCITY',airTraffic:'AIR TRAFFIC',aircraft:'Aircraft',aircraftInView:'Aircraft in map view',airborneOnly:'AIRBORNE ONLY',aircraftRefreshNote:'Europe: regional live feed · worldwide: additional military-registered aircraft · ADSB.lol',aircraftLiveLegend:'Aircraft detected live',airPassenger:'Passenger aircraft',airCargo:'Cargo aircraft',airPrivate:'Private / business',airMilitary:'Military aircraft',airHelicopter:'Helicopters',airOther:'Other / unknown',maritime:'MARITIME TRAFFIC',ships:'Ships',shipsInView:'Ships in map view',shipsCoverageNote:'AIS reception varies by region and is incomplete. Not for navigation.',shipPassenger:'Passenger',shipCargo:'Cargo',shipTanker:'Tankers',shipFishing:'Fishing',shipLeisure:'Leisure',shipOther:'Other / unknown'},
+es:{overview:'VISTA GLOBAL',quakes24:'TERREMOTOS · 24 H',issStatus:'ESTADO DE LA EEI',layers:'CAPAS DE DATOS',earthquakes:'Terremotos',last24:'USGS · últimas 24 horas',spaceStation:'Estación Espacial Internacional',currentPosition:'EEI · posición actual',wildfires:'Incendios forestales',volcanoes:'Volcanes',selectedObject:'OBJETO SELECCIONADO',selectMarker:'Selecciona un marcador del globo para ver la información disponible.',sourcesLive:'FUENTES DE DATOS CONSULTADAS DIRECTAMENTE',eventDetails:'DETALLES DEL EVENTO',selectEvent:'Selecciona un evento.',searchPlaceholder:'Buscar lugares, barcos, aviones, EEI, volcanes o coordenadas',search:'BUSCAR',quakePeriod:'PERÍODO DE TERREMOTOS',minMagnitude:'MAGNITUD MÍNIMA',uiLabel:'INTERFAZ',mapLabel:'IDIOMA DEL MAPA',resetNorth:'Orientar hacia el norte',naturalEvents:'FENÓMENOS NATURALES',space:'ESPACIO',timeRange:'PERÍODO',eventsInPeriod:'EVENTOS EN EL PERÍODO',livePosition:'POSICIÓN EN DIRECTO',latitude:'LATITUD',longitude:'LONGITUD',altitude:'ALTITUD',velocity:'VELOCIDAD',airTraffic:'TRÁFICO AÉREO',aircraft:'Aeronaves',aircraftInView:'Aeronaves en el área visible',airborneOnly:'SOLO EN VUELO',aircraftRefreshNote:'Europa: datos regionales en directo · mundial: aeronaves militares adicionales · ADSB.lol',aircraftLiveLegend:'Aeronaves detectadas en directo',airPassenger:'Aviones de pasajeros',airCargo:'Aviones de carga',airPrivate:'Privados / negocios',airMilitary:'Aeronaves militares',airHelicopter:'Helicópteros',airOther:'Otros / desconocidos',maritime:'TRÁFICO MARÍTIMO',ships:'Buques',shipsInView:'Buques en el área visible',shipsCoverageNote:'La recepción AIS varía según la región y es incompleta. No apta para navegación.',shipPassenger:'Pasajeros',shipCargo:'Carga',shipTanker:'Petroleros',shipFishing:'Pesca',shipLeisure:'Recreo',shipOther:'Otros / desconocidos'}
 };
 const uiLanguageSelect = $('ui-language');
 const languageSelect = $('map-language');
@@ -75,7 +75,7 @@ let aircraftRequestActive = false;
 let mapReady = false;
 
 const DATA_LAYERS = {
-  earthquakes: { toggle: 'toggle-quakes', source: 'earthquakes', legend: 'quake-legend', features: () => quakeFeatures, enabled: true },
+  earthquakes: { toggle: 'toggle-quakes', source: 'earthquakes', legend: 'quake-legend', features: () => quakeFeatures, enabled: false },
   iss: { toggle: 'toggle-iss', source: 'iss', features: () => issFeature ? [issFeature] : [], enabled: true },
   wildfires: { toggle: 'toggle-fires', source: 'wildfires', legend: 'fire-legend', features: () => wildfireFeatures, enabled: false },
   volcanoes: { toggle: 'toggle-volcanoes', source: 'volcanoes', legend: 'volcano-legend', features: () => volcanoFeatures, enabled: false },
@@ -718,7 +718,10 @@ $('zoom-out').addEventListener('click', () => map.zoomOut({ duration:250 }));
 
 $('search-form').addEventListener('submit', async event => {
   event.preventDefault();
-  const query = $('search-input').value.trim(); if (!query) return;
+  const query = $('search-input').value.trim();
+  if (!query) return;
+  const normalized = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const q = normalized(query);
   const coordinateMatch = query.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
   if (coordinateMatch) {
     const lat = Number(coordinateMatch[1]), lon = Number(coordinateMatch[2]);
@@ -728,16 +731,76 @@ $('search-form').addEventListener('submit', async event => {
       return;
     }
   }
-  setStatus('Suche Ort …');
+  const openResult = (feature, zoom=8) => {
+    const coords=feature?.geometry?.coordinates;
+    if(!Array.isArray(coords)||!Number.isFinite(Number(coords[0]))||!Number.isFinite(Number(coords[1])))return false;
+    map.flyTo({center:[Number(coords[0]),Number(coords[1])],zoom,duration:1500});
+    return true;
+  };
+  setStatus('Suche in allen verfügbaren Datenquellen …');
   try {
+    if(query.length>=2){
+      try{
+        const endpoint=new URL('https://ais.openwaters.io/v1/vessels');
+        endpoint.search=new URLSearchParams({q:query,kind:'vessel'});
+        const response=await fetch(endpoint,{cache:'no-store'});
+        if(response.ok){
+          const data=await response.json();
+          const candidates=(data.features||[]).filter(f=>f.geometry?.type==='Point'&&f.properties?.mmsi);
+          const vessel=candidates.find(f=>normalized(f.properties.name)===q)||candidates[0];
+          if(vessel){
+            $('toggle-ships').checked=true;$('ships-insight').hidden=false;$('ships-legend').hidden=false;
+            ensureShipLayer();openResult(vessel,5);await showShipDetails(vessel);
+            setStatus('Schiff gefunden: '+(vessel.properties.name||query)+' · Open Waters AIS');return;
+          }
+        }
+      }catch(error){console.warn('AIS name search unavailable:',error);}
+    }
+    if(/^(iss|international space station|internationale raumstation|estacion espacial internacional)$/.test(q)){
+      if(!issFeature)await loadIss();
+      if(issFeature&&openResult(issFeature,4)){showDetails(issFeature);setStatus('ISS gefunden · aktuelle Live-Position');return;}
+    }
+    const eventSets=[
+      ...quakeTotalFeatures,
+      ...wildfireFeatures,
+      ...volcanoFeatures
+    ];
+    const eventMatch=eventSets.find(feature=>{
+      const p=feature.properties||{};
+      return [p.place,p.title,p.categoryLabel].some(value=>normalized(value).includes(q)||q.includes(normalized(value)));
+    });
+    if(eventMatch){
+      const p=eventMatch.properties||{};
+      if(p.kind==='earthquake'){$('toggle-quakes').checked=true;syncLayer('earthquakes');}
+      else if(p.category==='volcanoes'){$('toggle-volcanoes').checked=true;syncLayer('volcanoes');}
+      else{$('toggle-fires').checked=true;syncLayer('wildfires');}
+      openResult(eventMatch,6);showDetails(eventMatch);
+      setStatus('Ereignis gefunden: '+(p.place||p.title));return;
+    }
+    if(!$('toggle-aircraft').checked){$('toggle-aircraft').checked=true;syncLayer('aircraft');}
+    if(!aircraftTotalFeatures.length)await loadAircraft();
+    const aircraft=aircraftTotalFeatures.find(feature=>{
+      const p=feature.properties||{};
+      return [p.callsign,p.icao24,p.registration,p.aircraftType,p.operator].some(value=>normalized(value).includes(q)||q.includes(normalized(value)));
+    });
+    if(aircraft){
+      openResult(aircraft,7);showDetails(aircraft);
+      setStatus('Flugzeug gefunden: '+(aircraft.properties.callsign||aircraft.properties.registration||aircraft.properties.icao24));return;
+    }
     const url = new URL('https://nominatim.openstreetmap.org/search');
-    url.search = new URLSearchParams({ q:query, format:'jsonv2', limit:'1' });
-    const response = await fetch(url, { headers:{ 'Accept-Language':languageSelect.value } });
-    if (!response.ok) throw new Error('Suchdienst HTTP ' + response.status);
-    const [place] = await response.json(); if (!place) throw new Error('Kein Treffer gefunden');
-    map.flyTo({ center:[Number(place.lon),Number(place.lat)], zoom:8, duration:1600 });
-    setStatus('Karte zentriert: ' + place.display_name);
-  } catch (error) { setStatus('Ortssuche fehlgeschlagen: ' + error.message); }
+    url.search = new URLSearchParams({q:query,format:'jsonv2',limit:'5',addressdetails:'1'});
+    const response = await fetch(url,{headers:{'Accept-Language':languageSelect.value}});
+    if(!response.ok)throw new Error('Suchdienst HTTP '+response.status);
+    const places=await response.json();
+    if(!places.length)throw new Error('Kein Treffer in den verfügbaren Datenquellen');
+    const place=places.find(p=>/volcano/i.test(String(p.type)+' '+String(p.class)))||places[0];
+    const coords=[Number(place.lon),Number(place.lat)];
+    map.flyTo({center:coords,zoom:Math.max(7,Math.min(11,Number(place.type==='volcano'?9:8))),duration:1500});
+    const label=place.display_name||query;
+    const typeLabel=/volcano/i.test(String(place.type)+' '+String(place.class))?'Vulkan / geografisches Objekt':'Geografischer Treffer';
+    const html='<div class="tag">OPENSTREETMAP · '+typeLabel.toUpperCase()+'</div><h3>'+escapeHtml(place.name||query)+'</h3><dl><dt>KATEGORIE</dt><dd>'+escapeHtml(place.type||place.class||'Ort')+'</dd><dt>POSITION</dt><dd>'+coords[1].toFixed(4)+'°, '+coords[0].toFixed(4)+'°</dd></dl><small>'+escapeHtml(label)+'</small><p><a href="'+safeUrl('https://www.openstreetmap.org/?mlat='+coords[1]+'&mlon='+coords[0]+'#map=10/'+coords[1]+'/'+coords[0])+'" target="_blank" rel="noopener">OpenStreetMap öffnen ↗</a></p>';
+    renderDetails(html);setStatus(typeLabel+': '+label);
+  } catch(error) {setStatus('Suche fehlgeschlagen: '+error.message);}
 });
 setInterval(() => { if (mapReady) loadQuakes(); }, 5 * 60 * 1000);
 setInterval(() => { if (mapReady) loadIss(); }, 15 * 1000);
