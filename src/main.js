@@ -579,7 +579,8 @@ async function loadEonetCategory(category) {
 }
 
 let weatherFeature = null;
-let weatherRequestActive = false;
+let weatherRequestController = null;
+let weatherRequestId = 0;
 function weatherCodeLabel(code,lang=uiLanguageSelect.value){
   const labels={
     0:['Klarer Himmel','Clear sky','Cielo despejado'],1:['Überwiegend klar','Mainly clear','Principalmente despejado'],2:['Teilweise bewölkt','Partly cloudy','Parcialmente nublado'],3:['Bedeckt','Overcast','Cubierto'],
@@ -596,21 +597,28 @@ function weatherLabel(de,en,es){return uiLanguageSelect.value==='en'?en:uiLangua
 function weatherValue(value,unit,digits=0){return Number.isFinite(Number(value))?Number(value).toFixed(digits)+' '+unit:'—';}
 function weatherGlyph(code){const n=Number(code);if(n===0)return '☀';if(n===1||n===2)return '🌤';if(n===3)return '☁';if(n===45||n===48)return '≋';if(n>=51&&n<=67)return '🌧';if(n>=71&&n<=86)return '❄';if(n>=95)return '⛈';return '☁';}
 async function loadWeatherAt(lat,lon,label=''){
-  if(weatherRequestActive)return;
-  weatherRequestActive=true;
+  // A newer map click supersedes an older request; stale responses must not replace the selected point.
+  if(weatherRequestController)weatherRequestController.abort();
+  const controller=new AbortController();
+  weatherRequestController=controller;
+  const requestId=++weatherRequestId;
+  const timeout=setTimeout(()=>controller.abort(),12000);
   const lang=uiLanguageSelect.value;
   $('weather-status').textContent=weatherLabel('Open-Meteo · lade Wetterdaten …','Open-Meteo · loading weather …','Open-Meteo · cargando tiempo …');
   try{
     const url=new URL('https://api.open-meteo.com/v1/forecast');
     url.search=new URLSearchParams({latitude:String(lat),longitude:String(lon),current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',forecast_days:'1',timezone:'auto',wind_speed_unit:'kmh'});
-    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+    const response=await fetch(url,{cache:'no-store',signal:controller.signal});
     if(!response.ok)throw new Error('Open-Meteo HTTP '+response.status);
-    const data=await response.json(),c=data.current||{},d=data.daily||{};
+    const data=await response.json();
+    if(requestId!==weatherRequestId)return;
+    const c=data.current||{},d=data.daily||{};
     weatherFeature={type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},properties:{kind:'weather',latitude:lat,longitude:lon,temperature:c.temperature_2m,weatherCode:c.weather_code}};
     if(map.getSource('weather-point'))map.getSource('weather-point').setData({type:'FeatureCollection',features:$('toggle-weather').checked?[weatherFeature]:[]});
     const locale=lang==='en'?'en-US':lang==='es'?'es-ES':'de-DE';
+    const updated=c.time?new Date(c.time).toLocaleString(locale):new Date().toLocaleString(locale);
     $('weather-place').textContent=label||lat.toFixed(2)+'°, '+lon.toFixed(2)+'°';
-    $('weather-updated').textContent=c.time?new Date(c.time).toLocaleString(locale):new Date().toLocaleString(locale);
+    $('weather-updated').textContent=updated;
     $('weather-status').textContent=weatherLabel('Open-Meteo · aktualisiert '+new Date().toLocaleTimeString(locale),'Open-Meteo · updated '+new Date().toLocaleTimeString(locale),'Open-Meteo · actualizado '+new Date().toLocaleTimeString(locale));
     const direction=Number.isFinite(Number(c.wind_direction_10m))?Math.round(c.wind_direction_10m)+'°':'—';
     const rows=[
@@ -632,9 +640,14 @@ async function loadWeatherAt(lat,lon,label=''){
     const html='<article class="weather-service-card"><div class="weather-service-top"><div><span class="weather-eyebrow">OPEN-METEO · '+weatherLabel('WETTER AKTUELL','CURRENT WEATHER','TIEMPO ACTUAL')+'</span><h2>'+escapeHtml(label||weatherLabel('Ausgewählter Kartenpunkt','Selected map point','Punto seleccionado'))+'</h2><small>'+escapeHtml(updated)+'</small></div><div class="weather-condition-icon">'+weatherGlyph(c.weather_code)+'</div></div><div class="weather-temperature"><strong>'+weatherValue(c.temperature_2m,'°',1)+'</strong><div><b>'+escapeHtml(weatherCodeLabel(c.weather_code))+'</b><small>'+weatherLabel('Gefühlt','Feels like','Sensación')+' '+weatherValue(c.apparent_temperature,'°C',1)+'</small></div></div><div class="weather-day-range"><span>'+weatherLabel('HÖCHST','HIGH','MÁX')+' <b>'+weatherValue(d.temperature_2m_max?.[0],'°',0)+'</b></span><i></i><span>'+weatherLabel('TIEFST','LOW','MÍN')+' <b>'+weatherValue(d.temperature_2m_min?.[0],'°',0)+'</b></span><span class="weather-rain-chance">☂ '+weatherValue(d.precipitation_probability_max?.[0],'%')+'</span></div><div class="weather-service-grid">'+metrics.map(([k,i,v])=>'<div class="weather-service-metric"><span>'+i+'</span><small>'+escapeHtml(k)+'</small><b>'+escapeHtml(v)+'</b></div>').join('')+'</div><div class="weather-extra-grid">'+rows.slice(5,9).map(([k,v])=>'<div><small>'+escapeHtml(k)+'</small><b>'+escapeHtml(v)+'</b></div>').join('')+'</div><footer>'+weatherLabel('Position','Location','Ubicación')+': '+lat.toFixed(4)+'°, '+lon.toFixed(4)+'° · '+weatherLabel('Modellbasierte Werte, keine amtliche Warnung.','Model-based data, not an official alert.','Datos de modelo, no aviso oficial.')+'<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo ↗</a></footer></article>';
     renderDetails(html);stamp();
   }catch(error){
-    $('weather-status').textContent=weatherLabel('Open-Meteo · Daten nicht verfügbar','Open-Meteo · data unavailable','Open-Meteo · datos no disponibles');
-    $('weather-readout').innerHTML='<div class="event-empty">'+escapeHtml(error.message)+'</div>';
-  }finally{weatherRequestActive=false;}
+    if(requestId===weatherRequestId){
+      $('weather-status').textContent=weatherLabel('Open-Meteo · Daten nicht verfügbar','Open-Meteo · data unavailable','Open-Meteo · datos no disponibles');
+      $('weather-readout').innerHTML='<div class="event-empty">'+escapeHtml(error.name==='AbortError'?'Anfrage abgebrochen':error.message)+'</div>';
+    }
+  }finally{
+    clearTimeout(timeout);
+    if(requestId===weatherRequestId)weatherRequestController=null;
+  }
 }
 function setCloudLayer(enabled){
   $('cloud-legend').hidden=!enabled;
@@ -685,20 +698,25 @@ async function setDwdWarningsLayer(enabled){
  if(!mapReady)return;
  $('warning-status').textContent=weatherLabel('DWD · lade aktive Warnungen …','DWD · loading active warnings …','DWD · cargando avisos activos …');$('warning-source-status').textContent=$('warning-status').textContent;
  try{
-  // DWD recommends its GeoProxy for map display; use a bounded WFS request for clickable details.
+  // Show the official warning map immediately; detailed GeoJSON is an enhancement, not a prerequisite.
+  if(!map.getSource('dwd-warning-map'))map.addSource('dwd-warning-map',{type:'raster',tiles:['https://maps.dwd.de/geoproxy_warnungen/service/?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=Warnungen_Gemeinden_vereinigt&STYLES=&FORMAT=image/png&TRANSPARENT=true&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}'],tileSize:256,attribution:'DWD Warnungen · GeoProxy',maxzoom:12});
+  if(!map.getLayer('dwd-warning-map-layer'))map.addLayer({id:'dwd-warning-map-layer',type:'raster',source:'dwd-warning-map',paint:{'raster-opacity':0.78}},'earthquake-points');else map.setLayoutProperty('dwd-warning-map-layer','visibility','visible');
+  $('warning-status').textContent=weatherLabel('DWD · Warnkarte wird geladen …','DWD · loading warning map …','DWD · cargando mapa de avisos …');
+  $('warning-source-status').textContent=weatherLabel('Amtliche DWD-Warnkarte','Official DWD warning map','Mapa oficial de avisos DWD');
   const url=new URL('https://maps.dwd.de/geoserver/dwd/ows');url.search=new URLSearchParams({service:'WFS',version:'2.0.0',request:'GetFeature',typeNames:'dwd:Warnungen_Gemeinden_vereinigt',count:'350',outputFormat:'application/json',srsName:'EPSG:4326',bbox:'5.5,47.0,15.5,55.2,urn:ogc:def:crs:EPSG::4326'});
   let vectorLoaded=false;
   try{
-   const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(22000)});if(!response.ok)throw Error('DWD WFS HTTP '+response.status);
+   const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error('DWD WFS HTTP '+response.status);
    const data=await response.json();dwdWarningFeatures=(data.features||[]).filter(f=>f.geometry);const fc={type:'FeatureCollection',features:dwdWarningFeatures};
    if(!map.getSource('dwd-warning-data'))map.addSource('dwd-warning-data',{type:'geojson',data:fc});else map.getSource('dwd-warning-data').setData(fc);
    if(!map.getLayer('dwd-warnings-fill'))map.addLayer({id:'dwd-warnings-fill',type:'fill',source:'dwd-warning-data',paint:{'fill-color':['match',['get','severity'],'Extreme','#c65be8','Severe','#f05b62','Moderate','#f49a42','Minor','#f2d45a','#f05b62'],'fill-opacity':0.20}},'earthquake-points');else map.setLayoutProperty('dwd-warnings-fill','visibility','visible');
    if(!map.getLayer('dwd-warnings-line'))map.addLayer({id:'dwd-warnings-line',type:'line',source:'dwd-warning-data',paint:{'line-color':'#ff7777','line-width':1.4,'line-opacity':0.9}},'earthquake-points');else map.setLayoutProperty('dwd-warnings-line','visibility','visible');
    renderDwdWarnings();vectorLoaded=true;
-  }catch(wfsError){console.warn('DWD detail feed unavailable; activating official GeoProxy map layer:',wfsError);}
-  // Fast official WMS/GeoProxy fallback keeps warning areas visible even if WFS details time out.
-  if(!map.getSource('dwd-warning-map'))map.addSource('dwd-warning-map',{type:'raster',tiles:['https://maps.dwd.de/geoproxy_warnungen/service/?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=Warnungen_Gemeinden_vereinigt&STYLES=&FORMAT=image/png&TRANSPARENT=true&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}'],tileSize:256,attribution:'DWD Warnungen · GeoProxy',maxzoom:12});
-  if(!map.getLayer('dwd-warning-map-layer'))map.addLayer({id:'dwd-warning-map-layer',type:'raster',source:'dwd-warning-map',paint:{'raster-opacity':0.78}},'earthquake-points');else map.setLayoutProperty('dwd-warning-map-layer','visibility','visible');
+  }catch(wfsError){
+   console.warn('DWD detail feed unavailable; retaining official GeoProxy map layer:',wfsError);
+   $('warning-summary-count').textContent='—';
+   $('warning-event-list').innerHTML='<div class="event-empty">'+weatherLabel('Die Warnkarte ist aktiv. Einzelheiten konnten vom DWD-Datendienst gerade nicht geladen werden.','The warning map is active, but detailed alerts are temporarily unavailable from DWD.','El mapa está activo, pero los detalles no están disponibles temporalmente.')+'</div>';
+  }
   $('warning-status').textContent=vectorLoaded?weatherLabel('DWD · '+dwdWarningFeatures.length+' aktive Warngebiete','DWD · '+dwdWarningFeatures.length+' active warning areas','DWD · '+dwdWarningFeatures.length+' zonas activas'):weatherLabel('DWD · Warnkarte aktiv · Details derzeit nicht verfügbar','DWD · warning map active · details temporarily unavailable','DWD · mapa de avisos activo · detalles no disponibles');
   $('warning-source-status').textContent=vectorLoaded?weatherLabel('Amtliche DWD-Daten · aktive Warngebiete','Official DWD data · active warning areas','Datos oficiales DWD · zonas activas'):weatherLabel('DWD GeoProxy · Kartenanzeige','DWD GeoProxy · map display','DWD GeoProxy · visualización del mapa');
 
@@ -709,6 +727,7 @@ map.on('click','dwd-warnings-fill',event=>{const f=event.features?.[0];if(f)show
 map.on('error',event=>{
   if(event.sourceId==='weather-radar')$('radar-status').textContent=weatherLabel('RainViewer · Kacheln nicht erreichbar','RainViewer · tiles unavailable','RainViewer · mosaicos no disponibles');
   if(event.sourceId==='cloud-source')$('cloud-status').textContent=weatherLabel('RealEarth · Satellitenbild nicht erreichbar','RealEarth · satellite imagery unavailable','RealEarth · imagen satelital no disponible');
+  if(event.sourceId==='dwd-warning-map')$('warning-status').textContent=weatherLabel('DWD · Warnkarte nicht erreichbar','DWD · warning map unavailable','DWD · mapa de avisos no disponible');
 });
 function classifyAircraft(p){
   const type=String(p.aircraftType||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
