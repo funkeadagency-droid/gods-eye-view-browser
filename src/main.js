@@ -361,13 +361,24 @@ async function loadShipPhoto(name, mmsi, imo){
       const allTitles=[...new Set([...categoryTitles,...searchTitles])].slice(0,100);
       let photos=[];
       if(allTitles.length){
-        const j=await apiQuery({action:'query',titles:allTitles.join('|'),prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'900'});
-        const pages=Object.values(j.query?.pages||{});
-        photos=pages.filter(x=>x.imageinfo?.[0]?.thumburl).map(x=>{
-          const info=x.imageinfo[0],meta=info.extmetadata||{};
-          const clean=v=>String(v||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&#160;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/\s+/g,' ').trim();
-          return {title:x.title,url:info.thumburl,source:info.descriptionurl,artist:clean(meta.Artist?.value)||'Wikimedia Commons',license:clean(meta.LicenseShortName?.value)||'',description:clean(meta.ImageDescription?.value)};
-        });
+        // MediaWiki limits the number of page titles per request for ordinary clients.
+        // Large ships have many port subcategories, so a single request with up to 100
+        // titles can fail completely and hide every otherwise valid photo.
+        const chunks=[];
+        for(let i=0;i<allTitles.length;i+=50)chunks.push(allTitles.slice(i,i+50));
+        const results=await Promise.all(chunks.map(titles=>apiQuery({
+          action:'query',titles:titles.join('|'),prop:'imageinfo',
+          iiprop:'url|extmetadata',iiurlwidth:'900'
+        }).catch(error=>({requestError:error}))));
+        for(const j of results){
+          if(j.requestError||j.error)continue;
+          const pages=Object.values(j.query?.pages||{});
+          photos.push(...pages.filter(x=>x.imageinfo?.[0]?.thumburl).map(x=>{
+            const info=x.imageinfo[0],meta=info.extmetadata||{};
+            const clean=v=>String(v||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&#160;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/\\s+/g,' ').trim();
+            return {title:x.title,url:info.thumburl,source:info.descriptionurl,artist:clean(meta.Artist?.value)||'Wikimedia Commons',license:clean(meta.LicenseShortName?.value)||'',description:clean(meta.ImageDescription?.value)};
+          }));
+        }
       }
       const tokens=shipName.toLowerCase().replace(/[^a-z0-9äöüß ]/gi,' ').split(/\s+/).filter(x=>x.length>2);
       const categorySet=new Set(categoryTitles);
