@@ -8,7 +8,7 @@ import obstore
 import xarray as xr
 import zarr
 
-OUT = Path("satellite/satweave-latest.png")
+OUT = Path("public/satellite/satweave-latest.png")
 OUT.parent.mkdir(parents=True, exist_ok=True)
 now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
 last_error = None
