@@ -8,7 +8,7 @@ An independent, mobile-first browser application that combines public informatio
 
 - **Interactive globe:** MapLibre GL JS with OpenFreeMap basemap.
 - **Weather:** point-based current conditions via Open-Meteo.
-- **Satellite and atmosphere:** global infrared cloud imagery, water vapour and natural-colour satellite imagery via SSEC RealEarth.
+- **Satellite and atmosphere:** global infrared cloud imagery, water vapour and natural-colour satellite imagery via SSEC RealEarth; regional MTG GeoColour from EUMETSAT, reprojected by the WMS service into EPSG:3857 for correct map placement.
 - **Precipitation:** global satellite-derived one-hour estimate and a separate regional radar layer. These products are not interchangeable.
 - **Weather warnings:** official DWD warnings (Germany).
 - **Natural events:** USGS earthquakes and NASA EONET wildfire/volcano event feeds.
@@ -20,7 +20,7 @@ An independent, mobile-first browser application that combines public informatio
 
 ### MTG / EUMETSAT status
 
-The previous EUMETSAT MTG GeoColour layer was temporarily removed because its geostationary projection was being displayed incorrectly when treated as Web Mercator tiles. The global RealEarth satellite layer remains available. MTG is **not currently available in the app** and must only be reintroduced after a correct geostationary-to-map projection workflow and regional coverage are verified. MTG GeoColour is not a global satellite product.
+The regional EUMETSAT MTG GeoColour layer is available as an optional satellite overlay. The WMS service renders each requested map tile in EPSG:3857 from the source's native geostationary data, so the app does not treat the original geostationary image as a Web Mercator tile. The overlay is geographically limited (approximately 77° W–77° E and 77° S–77° N in the product metadata) and is **not a global satellite product**. Daytime imagery uses natural colours; the night-time composite uses infrared cloud information over a static NASA Black Marble background. EUMETSAT and NASA attribution is retained. The independent global RealEarth imagery remains available alongside it.
 
 ## Run locally
 
