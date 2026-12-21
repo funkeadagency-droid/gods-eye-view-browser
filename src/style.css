@@ -146,12 +146,12 @@
 .ship-photo-empty{padding:10px 12px;color:#8298ad;font-size:10px;text-align:center}
 
 
-/* Desktop object details are a visible map overlay; keep the sidebar independently scrollable. */
-.panel{overflow-y:auto;overflow-x:hidden}
-.detail-sheet.is-visible{display:block;position:absolute;z-index:8;right:18px;bottom:18px;width:min(410px,calc(100% - 36px));max-height:min(72vh,680px);overflow:auto;padding:10px 17px 18px;border:1px solid #294156;border-radius:12px;background:#0a1523f5;box-shadow:0 8px 36px #000a}
+/* Detail overlay: fixed above the map and all application panels on every screen size. */
+.detail-sheet{display:none}
+.detail-sheet.is-visible{display:block!important;position:fixed!important;z-index:10000!important;right:18px!important;bottom:18px!important;left:auto!important;top:auto!important;width:min(410px,calc(100vw - 36px))!important;max-height:min(72vh,680px)!important;overflow:auto!important;padding:10px 17px 18px!important;border:1px solid #294156!important;border-radius:12px!important;background:#0a1523f5!important;box-shadow:0 8px 36px #000a!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .detail-sheet.is-visible .sheet-handle{width:38px;height:4px;margin:2px auto 10px;border-radius:5px;background:#526a80}
 .detail-sheet.is-visible .sheet-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#91a7bb;font-size:9px;font-weight:700;letter-spacing:1.4px}
 .detail-sheet.is-visible .sheet-heading button{width:30px;height:30px;border:1px solid #30475c;border-radius:5px;background:#132235;color:#dce7f3;font-size:20px;line-height:1}
 @media(max-width:700px){
- .detail-sheet.is-visible{position:fixed;right:9px;left:9px;bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);width:auto;max-height:min(52dvh,430px);padding:8px 16px 18px}
+ .detail-sheet.is-visible{right:9px!important;left:9px!important;bottom:calc(env(safe-area-inset-bottom, 0px) + 12px)!important;top:auto!important;width:auto!important;max-height:min(52dvh,430px)!important;padding:8px 16px 18px!important}
 }
