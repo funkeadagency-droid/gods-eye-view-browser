@@ -218,3 +218,14 @@
 .warning-detail-card a{color:#8edcf0;font-size:9px;text-decoration:none}
 #cloud-legend{min-width:190px}
 @media(max-width:700px){.weather-service-card{padding:10px}.weather-service-top h2{font-size:14px}.weather-condition-icon{font-size:33px}.weather-temperature>strong{font-size:42px}.weather-service-metric{padding:6px}.weather-service-card footer{font-size:6px}.warning-detail-card h3{font-size:15px}}
+
+
+/* Weather overlay legends: scientific cloud fraction and qualitative precipitation scale. */
+.weather-scale-legend{min-width:220px}
+.scale-gradient{height:11px;width:100%;border:1px solid #ffffff55;border-radius:3px;margin:3px 0 1px}
+.cloud-scale{background:linear-gradient(90deg,#39205f 0%,#2854a5 18%,#19a9bb 35%,#55c56a 52%,#e5d94b 68%,#f28a36 84%,#b51f32 100%)}
+.rain-scale{background:linear-gradient(90deg,#a8e8f5 0%,#3a9de8 20%,#31b96b 40%,#d9df38 58%,#f5a12b 74%,#e64b35 88%,#b52e9d 100%)}
+.scale-labels{display:flex;justify-content:space-between;gap:6px;color:#c3d2df;font-size:8px}
+.scale-labels span{white-space:nowrap}
+.weather-scale-legend>span{font-size:9px;color:#9eb2c4}
+@media(max-width:700px){.weather-scale-legend{min-width:195px}.scale-labels{font-size:7px}.weather-scale-legend>span{font-size:8px}}
