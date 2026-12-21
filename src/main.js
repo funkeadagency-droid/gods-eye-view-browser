@@ -758,6 +758,7 @@ function setNaturalSatelliteLayer(enabled){
   $('natural-satellite-legend').hidden=!enabled;
   if(!enabled){
     for(const id of ['natural-satellite-layer','natural-satellite-ir-layer'])if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');
+    syncSatWeaveInfraredFallback();
     syncLegendPositions();
     return;
   }
