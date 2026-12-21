@@ -18,7 +18,7 @@ for hours_back in range(0, 7):
     stamp = now - timedelta(hours=hours_back)
     prefix = f"zarr/2026_to_present/{stamp:%Y%m%dT%H0000}/mosaic.zarr"
     try:
-        store = obstore.store.GCSStore(bucket="satweave_1", prefix=prefix)
+        store = obstore.store.GCSStore(bucket="satweave_1", prefix=prefix, skip_signature=True)
         ds = xr.open_zarr(zarr.storage.ObjectStore(store), chunks={})
         used = stamp
         break
