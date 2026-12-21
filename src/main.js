@@ -777,7 +777,8 @@ $('search-form').addEventListener('submit', async event => {
       openResult(eventMatch,6);showDetails(eventMatch);
       setStatus('Ereignis gefunden: '+(p.place||p.title));return;
     }
-    if(!$('toggle-aircraft').checked){$('toggle-aircraft').checked=true;syncLayer('aircraft');}
+    const aircraftWasEnabled=$('toggle-aircraft').checked;
+    if(!aircraftWasEnabled){$('toggle-aircraft').checked=true;syncLayer('aircraft');}
     if(!aircraftTotalFeatures.length)await loadAircraft();
     const aircraft=aircraftTotalFeatures.find(feature=>{
       const p=feature.properties||{};
@@ -787,6 +788,7 @@ $('search-form').addEventListener('submit', async event => {
       openResult(aircraft,7);showDetails(aircraft);
       setStatus('Flugzeug gefunden: '+(aircraft.properties.callsign||aircraft.properties.registration||aircraft.properties.icao24));return;
     }
+    if(!aircraftWasEnabled){$('toggle-aircraft').checked=false;syncLayer('aircraft');}
     const url = new URL('https://nominatim.openstreetmap.org/search');
     url.search = new URLSearchParams({q:query,format:'jsonv2',limit:'5',addressdetails:'1'});
     const response = await fetch(url,{headers:{'Accept-Language':languageSelect.value}});
