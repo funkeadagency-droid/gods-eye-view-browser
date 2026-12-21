@@ -243,3 +243,11 @@
 .cloud-swatch{display:inline-block;width:13px;height:13px;border:1px solid #ffffff99;border-radius:2px;flex:0 0 13px}
 .cloud-detected{background:#f4f7fb}
 .cloud-clear{background:linear-gradient(45deg,#26394b 25%,#526477 25%,#526477 50%,#26394b 50%,#26394b 75%,#526477 75%);background-size:8px 8px}
+
+
+/* Clear grayscale guide for the global infrared cloud composite. */
+.cloud-ir-gradient{height:13px;width:100%;margin:4px 0 2px;border:1px solid #ffffff66;border-radius:3px;background:linear-gradient(90deg,#171b20 0%,#555b62 35%,#aeb4bb 70%,#f4f6f8 100%)}
+.cloud-ir-labels{display:flex;justify-content:space-between;gap:8px;color:#d4e0ea;font-size:8px}
+.cloud-mask-legend p{margin:2px 0;color:#c1d0dd;font-size:9px;line-height:1.45}
+.cloud-mask-legend>small{font-size:8px;line-height:1.4;color:#91a7bb}
+@media(max-width:700px){.cloud-ir-labels{font-size:7px}.cloud-mask-legend p{font-size:8px}.cloud-mask-legend>small{font-size:7px}}
