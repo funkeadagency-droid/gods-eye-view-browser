@@ -8,7 +8,7 @@ An independent, mobile-first browser application that combines public informatio
 
 - **Interactive globe:** MapLibre GL JS with OpenFreeMap basemap.
 - **Weather:** point-based current conditions via Open-Meteo.
-- **Satellite and atmosphere:** global infrared cloud imagery, water vapour and a global multi-satellite visible composite via SSEC RealEarth; regional MTG True Colour daytime imagery from EUMETSAT, reprojected by the WMS service into EPSG:3857 and overlaid transparently on the global image.
+- **Satellite and atmosphere:** global infrared cloud imagery, water vapour and a global multi-satellite visible composite via SSEC RealEarth; regional MTG True Colour daytime imagery from EUMETSAT; experimental SatWeave RGB where all three visible channels overlap, with transparent grayscale fallback elsewhere.
 - **Precipitation:** global satellite-derived one-hour estimate and a separate regional radar layer. These products are not interchangeable.
 - **Weather warnings:** official DWD warnings (Germany).
 - **Natural events:** USGS earthquakes and NASA EONET wildfire/volcano event feeds.
@@ -20,7 +20,7 @@ An independent, mobile-first browser application that combines public informatio
 
 ### MTG / EUMETSAT status
 
-The regional EUMETSAT MTG True Colour layer is an optional daytime overlay, not a full-Earth image. MTG is geostationary at 0° longitude; its product footprint is approximately 79° W–79° E and 77° S–77° N. It cannot observe the opposite side of Earth. The app requests the daytime True Colour RGB via WMS in EPSG:3857 with transparency, so the global RealEarth image remains visible at night, outside the MTG footprint and wherever the regional product has no data. The previous GeoColour RGB is deliberately not used here because it includes a static NASA Black Marble background at night, which obscures the live global layer. For worldwide coverage, the app combines the RealEarth global infrared composite (`globalir`) with the global visible composite that becomes transparent at night (`globalvis-tsp`). Both global products are multi-satellite composites updated hourly; seams and differences in acquisition time can occur.
+The regional EUMETSAT MTG True Colour layer is an optional daytime overlay, not a full-Earth image. MTG is geostationary at 0° longitude; its product footprint is approximately 79° W–79° E and 77° S–77° N. It cannot observe the opposite side of Earth. The app requests the daytime True Colour RGB via WMS in EPSG:3857 with transparency, so the global RealEarth image remains visible at night, outside the MTG footprint and wherever the regional product has no data. The previous GeoColour RGB is deliberately not used here because it includes a static NASA Black Marble background at night, which obscures the live global layer. For worldwide coverage, the app combines the RealEarth global infrared composite (`globalir`) with the global visible composite that becomes transparent at night (`globalvis-tsp`). The RealEarth global visible product is not a continuous natural-colour RGB image. SatWeave supplies 640 nm red globally, but its 509 nm green and 470 nm blue channels overlap only in part of the world; the prototype therefore renders real RGB only where all three channels exist and uses grayscale elsewhere. Both global products are hourly composites; seams and acquisition-time differences can occur.
 
 ## Run locally
 
