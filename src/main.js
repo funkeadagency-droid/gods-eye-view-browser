@@ -671,9 +671,11 @@ async function loadWeatherAt(lat,lon,label=''){
     resolveWeatherPlace(lat,lon,lang,requestId).then(place=>{
       if(!place||requestId!==weatherRequestId)return;
       $('weather-place').textContent=place.name;
-      const cardTitle=$('weather-card-place'),cardArea=$('weather-card-area');
-      if(cardTitle)cardTitle.textContent=place.name;
-      if(cardArea)cardArea.textContent=place.region||weatherLabel('Nächstgelegener Ort','Nearest settlement','Localidad más cercana');
+      // renderDetails creates desktop and mobile copies; update both detail cards.
+      document.querySelectorAll('[id="weather-card-place"]').forEach(node=>{node.textContent=place.name;});
+      document.querySelectorAll('[id="weather-card-area"]').forEach(node=>{
+        node.textContent=place.region||weatherLabel('Nächstgelegener Ort','Nearest settlement','Localidad más cercana');
+      });
     });
     stamp();
   }catch(error){
