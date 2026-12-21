@@ -309,7 +309,7 @@ async function loadShipPhoto(name, mmsi, imo){
   const key='gods-eye-ship-photo-v3-imo-'+(imo||'none')+'-'+mmsi;
   const targets=Array.from(document.querySelectorAll('[id="ship-photo-'+mmsi+'"]'));
   if(!targets.length)return;
-  const updateTargets=html=>targets.forEach(target=>{updateTargets(html;}));
+  const updateTargets=html=>targets.forEach(target=>{target.innerHTML=html;});
   const lang=uiLanguageSelect.value;
   const label=(de,en,es)=>lang==='en'?en:lang==='es'?es:de;
   const empty=label('Keine verifizierten Schiffsfotos in Wikimedia Commons gefunden.','No verified vessel photos found in Wikimedia Commons.','No se encontraron fotos verificadas del buque en Wikimedia Commons.');
