@@ -775,9 +775,11 @@ function setSatWeaveLayer(enabled){
   $('satweave-legend').hidden=!enabled;
   if(!enabled){if(map.getLayer('satweave-layer'))map.setLayoutProperty('satweave-layer','visibility','none');syncLegendPositions();return;}
   if(!mapReady)return;
-  const imageUrl=new URL('satellite/satweave-latest.png',document.baseURI).href+'?v='+Date.now();
-  if(!map.getSource('satweave-source'))map.addSource('satweave-source',{type:'image',url:imageUrl,coordinates:[[-180,90],[180,90],[180,-90],[-180,-90]]});
-  if(!map.getLayer('satweave-layer'))map.addLayer({id:'satweave-layer',type:'raster',source:'satweave-source',paint:{'raster-opacity':0.96}},'earthquake-points');
+  // XYZ raster tiles are used instead of a single image source: MapLibre can
+  // reproject these reliably on the globe projection.
+  const tileUrl=`${import.meta.env.BASE_URL}satellite/tiles/{z}/{x}/{y}.png`;
+  if(!map.getSource('satweave-source'))map.addSource('satweave-source',{type:'raster',tiles:[tileUrl],tileSize:256,minzoom:0,maxzoom:4,attribution:'SatWeave · Google Research · CC BY 4.0'});
+  if(!map.getLayer('satweave-layer'))map.addLayer({id:'satweave-layer',type:'raster',source:'satweave-source',paint:{'raster-opacity':0.96,'raster-fade-duration':0}},'earthquake-points');
   else map.setLayoutProperty('satweave-layer','visibility','visible');
   $('satweave-status').textContent=weatherLabel('Google SatWeave · sichtbares Tageslicht · stündlich','Google SatWeave · visible daylight · hourly','Google SatWeave · luz visible diurna · cada hora');
   syncLegendPositions();
