@@ -104,7 +104,7 @@ Das Zielprodukt hat bewusst keinen festen Gesamtbetrag: Radar-, Satelliten- und 
 4. **FlyItalyADSB:** Kommerzielle Nutzung ist innerhalb der Tarifgrenzen erlaubt. CC BY-SA 4.0 Attribution und Share-Alike-Regeln für abgeleitete Datensätze beachten. Echtzeit-Weiterverkauf als Feed/API ist ohne schriftliche Vereinbarung untersagt.
 5. **GitHub Pages:** GitHub untersagt die Nutzung als kostenloses Hosting für kommerzielle Websites, E-Commerce oder kommerzielle SaaS-Angebote. Vor kostenpflichtigem Launch auf geeignetes Hosting wechseln.
 6. **Nominatim:** Maximal 1 Anfrage/Sekunde pro gesamter Anwendung; keine Autovervollständigung. Für größere Nutzerzahlen nicht als unbeschränkt skalierbare Geocoding-Lösung behandeln.
-7. **EUMETSAT MTG GeoColour:** Produktdaten im Katalog mit CC BY 4.0 ausgewiesen. Bei externer Darstellung sind EUMETSAT und NASA zu nennen. GeoColour ist regional begrenzt (MTG über 0° Länge) und darf nicht als globale Satellitenabdeckung beworben werden. Für die globale sichtbare Ansicht wird RealEarth `global1kmvisfull` verwendet.
+7. **EUMETSAT MTG GeoColour:** Produktdaten im Katalog mit CC BY 4.0 ausgewiesen. Bei externer Darstellung sind EUMETSAT und NASA zu nennen. GeoColour ist regional begrenzt (MTG über 0° Länge) und darf nicht als globale Satellitenabdeckung beworben werden. Für die globale sichtbare Ansicht wird RealEarth `global1kmvisfull` verwendet. Wikimedia-Schiffsfotos werden nur aus der direkten IMO-Kategorie bzw. mit strengem Namensabgleich übernommen; bei Unsicherheit wird kein Bild angezeigt.
 8. **OpenSky:** Keine kommerzielle Nutzung ohne schriftliche Lizenz.
 9. **AISstream:** Dienst endet am 31.12.2026; nicht neu integrieren und bestehende Abhängigkeiten entfernen, falls noch vorhanden.
 
