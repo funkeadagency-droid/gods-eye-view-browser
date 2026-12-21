@@ -262,3 +262,15 @@
 .cloud-mask-legend p{margin:6px 0 4px;color:#c1d0dd;font-size:9px;line-height:1.4}
 .cloud-mask-legend>small{font-size:8px;line-height:1.35;color:#91a7bb}
 @media(max-width:700px){.cloud-key{font-size:8px}.cloud-mask-legend p{font-size:8px}.cloud-mask-legend>small{font-size:7px}}
+
+
+/* Additional SSEC RealEarth weather and satellite layers. */
+.layer-icon.water-vapor{color:#8dc8ff}
+.layer-icon.global-rain{color:#63d5c0}
+.layer-icon.satellite-view{color:#d8d9a1}
+#water-vapor-legend,#global-rain-legend,#natural-satellite-legend{min-width:220px}
+#water-vapor-legend p,#global-rain-legend p,#natural-satellite-legend p{margin:4px 0;color:#c1d0dd;font-size:9px;line-height:1.45}
+@media(max-width:700px){
+  #water-vapor-legend,#global-rain-legend,#natural-satellite-legend{min-width:195px}
+  #water-vapor-legend p,#global-rain-legend p,#natural-satellite-legend p{font-size:8px}
+}
