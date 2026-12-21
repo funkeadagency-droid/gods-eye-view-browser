@@ -47,6 +47,27 @@ Empfohlener kommerzieller Start-Stack:
 | Karten-Upgrade (optional) | MapTiler Cloud Flex | 30 USD/Monat plus ggf. nutzungsabhängige Mehrkosten. Reselling laut Preisseite nur im Custom-Tarif. | Nicht in den Start-Stack aufnehmen. Vor Nutzung in einem Endkundenprodukt schriftliche Lizenzklärung. |
 | 3D-Globus-Alternative (optional) | Cesium ion | Commercial Individual 149 USD/Monat; Team 524 USD/Monat. Integration in extern angebotene Lösungen benötigt zusätzliche Integrationslizenz/Preisangebot. | **Nicht einplanen.** Das aktuelle Projekt nutzt MapLibre; ein Wechsel wäre nicht nötig. |
 
+## 2.1 Globales farbiges Satellitenkomposit – Anbieterprüfung (21.12.2026)
+
+Ziel: Ein möglichst zusammenhängendes, farbiges und regelmäßig aktualisiertes Satellitenbild der Erde als Kartenlayer. Nicht mit einem cloudfreien, aber nur jährlich aktualisierten Satelliten-Basiskartenmosaik verwechseln.
+
+| Anbieter / Produkt | Tatsächliche Darstellung | Abdeckung / Aktualisierung | Kosten / Lizenzstatus | Einschätzung |
+|---|---|---|---|---|
+| **Meteomatics – `sat_rgb:idx`** | Globales satellitenübergreifendes **Falschfarben-RGB** aus sichtbaren und nahinfraroten Kanälen; kein True Colour. | GOES, Meteosat und Himawari; ca. 1–3 km am Subsatellitenpunkt; je nach Quelle alle 10–15 Minuten. Zusätzlich `sat_rgb_hd:idx` mit höherer Europa-Detailtreue. | API-Preis nutzungsabhängig und nur auf Anfrage; keine belastbare öffentliche Satelliten-Lizenz-/Preisangabe gefunden. | **Technisch bester Kandidat für einen Live-Farbkomposit-Test.** Vorher Bildprobe, API-Kontingent, kommerzielle Einbettung, Tile-/Caching-Rechte und Angebot schriftlich klären. |
+| **NOAA CoastWatch – VIIRS True Color** | Echtes RGB aus roten, grünen und blauen Spektralbändern. | Global, ca. 2,3 km; tägliche Komposite, near-real-time mit bis zu mehreren Tagen Verzögerung. Polarumlaufende Satelliten, daher kein kontinuierlicher geostationärer Live-Stream. | Öffentliche Daten; NOAA CoastWatch-Acknowledgement erforderlich. Produkt-/Weiterverwendungsbedingungen vor kommerzieller Einbettung prüfen. | **Gute natürliche Farb-Referenz**, aber nicht als aktueller, lückenloser Live-Wetterlayer geeignet. |
+| **The Weather Company – Visible Spectrum Global Satellite** | Sichtbarer Einzelkanal bei 0,65 µm, kein RGB-Farbkomposit. | Global etwa 66° S bis 66° N; 4 km; ca. 30 Minuten. Kachel-API. | Öffentlicher API-Tarif: Standard 500 USD/Monat bei Jahresvertrag; Satelliten-Add-on und genaue Produktfreigabe gesondert klären. | Kein Ersatz für gewünschte natürliche Farbe; technisch interessant für globale sichtbare Wolkenbilder. |
+| **AccuWeather – Global Satellite API** | Globale Satelliten-Overlay-Kacheln und statische Bilder; öffentlich zugängliche Doku beschreibt u. a. Global IR, bestätigt aber kein globales True-Colour-RGB-Komposit. | Regional unterschiedliche Satelliten und Intervalle; Produkte werden zeitlich synchronisiert. | Satellite-Zugang nur im Enterprise-Tarif ausgewiesen; Preis auf Anfrage. | Erst nach schriftlicher Bestätigung eines konkreten Farbprodukts weiterverfolgen. |
+| **EUMETSAT MTG GeoColour / True Colour** | Echtes Tageslicht-RGB; nachts IR-Wolken über statischem Black-Marble-Hintergrund. | MTG-Sichtfeld bei 0°: ungefähr 79° W–79° E und 77° S–77° N; kein globaler Vollerd-Layer. | Datenprodukt CC BY 4.0; EUMETSAT und NASA nennen, wenn GeoColour außerhalb EUMETView genutzt wird. | Als regionaler Layer gut; als globale Lösung ungeeignet. Das vorhandene MTG-True-Colour-Tagesprodukt ohne statischen Nachthintergrund bleibt die bessere Ergänzung. |
+| **Mapbox Satellite** | Farbkorrekturtes, visuell hochwertiges Satelliten-/Luftbildmosaik, keine Live-Wetter-Satellitenaufnahme. | Globales Basismosaik; Quellen und Aktualisierungszeitpunkte variieren je Zoomstufe, Updates ohne festen Zeitplan. | Kommerzielle Mapbox-Lizenz und nutzungsabhängige Kosten; öffentliche Nutzung erfordert Attribution. | Für eine spätere statische Erdoberflächen-/Basiskartenansicht interessant, nicht für Wolken und aktuelle Wetterlage. |
+| **EOxCloudless** | Natürliches, cloudfreies RGB-Mosaik aus Copernicus Sentinel-2. | Global über Land; jährliche Aktualisierung. | Kommerzielle Lizenz verfügbar, Preis/Umfang auf Anfrage. | Sehr gute statische Erdoberfläche, aber keine aktuelle Satellitenwetteransicht und keine vollständige Meeresabdeckung. |
+
+### Ergebnis und Beschaffungsentscheidung
+
+1. **Meteomatics zuerst testen:** Es ist der einzige in dieser Prüfung gefundene Anbieter, der ausdrücklich ein globales, konsistentes, satellitenübergreifendes Farbkomposit als API-Parameter anbietet. Die Farben sind Falschfarben; deshalb muss die tatsächliche Bildwirkung vor jeder Integration visuell geprüft werden.
+2. **NOAA VIIRS als True-Colour-Vergleich:** Eignet sich zur Beurteilung, wie eine echte natürliche RGB-Darstellung aussieht, ist wegen Tageskomposit und Verzögerung aber kein Ersatz für das Live-Layer.
+3. **Kein kostenpflichtiger Anbieter wird ohne Zustimmung aktiviert.** Vor einer Entscheidung sind Demo/Bildprobe und schriftliches Angebot einschließlich kommerzieller Einbettungs- und Tile-Rechte einzuholen.
+4. SatWeave bleibt vorerst in neutralen Graustufen. RealEarth bleibt unverändert aktiv und unabhängig schaltbar.
+
 ## 3. Monatliche Budgetmodelle
 
 ### A. Technischer Prototyp / nicht-kommerzieller Test
