@@ -155,3 +155,9 @@
 @media(max-width:700px){
  .detail-sheet.is-visible{right:9px!important;left:9px!important;bottom:calc(env(safe-area-inset-bottom, 0px) + 12px)!important;top:auto!important;width:auto!important;max-height:min(52dvh,430px)!important;padding:8px 16px 18px!important}
 }
+
+/* Desktop sidebar must own its vertical scroll area; keep the footer reachable. */
+.panel{min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#30475c #0a111b}
+.panel::-webkit-scrollbar{width:7px}
+.panel::-webkit-scrollbar-track{background:#0a111b}
+.panel::-webkit-scrollbar-thumb{background:#30475c;border-radius:8px}
