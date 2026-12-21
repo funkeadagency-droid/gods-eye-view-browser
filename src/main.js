@@ -581,6 +581,33 @@ async function loadEonetCategory(category) {
 let weatherFeature = null;
 let weatherRequestController = null;
 let weatherRequestId = 0;
+let weatherPlaceLookupController = null;
+const weatherPlaceCache = new Map();
+async function resolveWeatherPlace(lat,lon,lang,requestId){
+  const key=lat.toFixed(3)+','+lon.toFixed(3)+':'+lang;
+  if(weatherPlaceCache.has(key))return weatherPlaceCache.get(key);
+  if(weatherPlaceLookupController)weatherPlaceLookupController.abort();
+  const controller=new AbortController();
+  weatherPlaceLookupController=controller;
+  const timeout=setTimeout(()=>controller.abort(),6000);
+  try{
+    const url=new URL('https://nominatim.openstreetmap.org/reverse');
+    url.search=new URLSearchParams({format:'jsonv2',lat:String(lat),lon:String(lon),zoom:'10',addressdetails:'1','accept-language':lang});
+    const response=await fetch(url,{cache:'force-cache',signal:controller.signal});
+    if(!response.ok)throw new Error('Geocoding HTTP '+response.status);
+    const data=await response.json();
+    if(requestId!==weatherRequestId)return null;
+    const a=data.address||{};
+    const place=a.city||a.town||a.village||a.municipality||a.hamlet||a.suburb||a.county||a.state_district;
+    if(!place)return null;
+    const region=[a.state,a.country].filter(Boolean).filter((v,i,arr)=>arr.indexOf(v)===i&&v!==place).join(' · ');
+    const result={name:place,region};
+    weatherPlaceCache.set(key,result);
+    if(weatherPlaceCache.size>100)weatherPlaceCache.delete(weatherPlaceCache.keys().next().value);
+    return result;
+  }catch(error){if(error.name!=='AbortError')console.warn('Weather point reverse geocoding unavailable:',error);return null;}
+  finally{clearTimeout(timeout);if(weatherPlaceLookupController===controller)weatherPlaceLookupController=null;}
+}
 function weatherCodeLabel(code,lang=uiLanguageSelect.value){
   const labels={
     0:['Klarer Himmel','Clear sky','Cielo despejado'],1:['Überwiegend klar','Mainly clear','Principalmente despejado'],2:['Teilweise bewölkt','Partly cloudy','Parcialmente nublado'],3:['Bedeckt','Overcast','Cubierto'],
