@@ -414,7 +414,7 @@ function renderShipDetails(p,mmsi,baseName){
 async function showShipDetails(feature){
   const raw=feature.properties||{};
   const mmsi=String(raw.mmsi||feature.id||'');
-  if(!/^\\d{9}$/.test(mmsi))return;
+  if(!/^\d{9}$/.test(mmsi))return;
   selectedShipMmsi=mmsi;
   const baseName=raw.name||(uiLanguageSelect.value==='en'?'Unknown vessel':uiLanguageSelect.value==='es'?'Buque desconocido':'Unbekanntes Schiff');
   let p={...raw};
