@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install SatWeave processing dependencies
-        run: pip install --disable-pip-version-check numpy pillow xarray zarr obstore
+        run: pip install --disable-pip-version-check numpy pillow xarray zarr obstore dask
       - name: Generate global visible-light image
         run: python scripts/build-satweave-preview.py
       - name: Commit updated preview when changed
