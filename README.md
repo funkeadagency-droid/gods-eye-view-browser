@@ -1,15 +1,26 @@
 # God's Eye View — Browser Edition
 
-An independent, mobile-friendly browser implementation inspired by the public-data globe concept of God's Eye View. This repository is a clean implementation; it does not copy the upstream application's source or bundled datasets.
+**See what is happening on Earth.**
 
-## Current scope
+An independent, mobile-first browser application that combines public information sources on an interactive 3D globe. This repository is a separate implementation; the upstream project remains untouched.
 
-- CesiumJS 3D globe with OpenStreetMap imagery.
-- Live USGS earthquake feed (past 24 hours) with selectable event details.
-- Live ISS position from the Where the ISS at? public API.
-- Search places through OpenStreetMap Nominatim.
-- Responsive dark operations-console interface, layer toggles, refresh status and object details.
-- Static deployment to GitHub Pages; no private server or API key required for this first version.
+## Current application
+
+- **Interactive globe:** MapLibre GL JS with OpenFreeMap basemap.
+- **Weather:** point-based current conditions via Open-Meteo.
+- **Satellite and atmosphere:** global infrared cloud imagery, water vapour and natural-colour satellite imagery via SSEC RealEarth.
+- **Precipitation:** global satellite-derived one-hour estimate and a separate regional radar layer. These products are not interchangeable.
+- **Weather warnings:** official DWD warnings (Germany).
+- **Natural events:** USGS earthquakes and NASA EONET wildfire/volcano event feeds.
+- **Air traffic:** aircraft positions and details from ADSB.lol; the published snapshot is refreshed by GitHub Actions.
+- **Maritime traffic:** vessel positions and details via Open Waters AIS.
+- **Space:** current ISS position.
+- **Navigation:** place search via OpenStreetMap Nominatim, selectable event/object details, map-language and interface-language controls (German, English, Spanish).
+- **Responsive interface:** desktop and mobile layouts, contextual layer information and legends.
+
+### MTG / EUMETSAT status
+
+The previous EUMETSAT MTG GeoColour layer was temporarily removed because its geostationary projection was being displayed incorrectly when treated as Web Mercator tiles. The global RealEarth satellite layer remains available. MTG is **not currently available in the app** and must only be reintroduced after a correct geostationary-to-map projection workflow and regional coverage are verified. MTG GeoColour is not a global satellite product.
 
 ## Run locally
 
@@ -20,22 +31,40 @@ npm install
 npm run dev
 ```
 
-## Deploy
+Create a production build with:
 
-The GitHub Actions workflow builds the app and publishes the `dist` directory to GitHub Pages on pushes to `main`. Enable **Settings → Pages → Build and deployment → GitHub Actions** once in the repository settings.
+```bash
+npm run build
+```
+
+## Deployment
+
+The independent browser app is published through GitHub Pages from the `main` branch using GitHub Actions:
+
+https://funkeadagency-droid.github.io/gods-eye-view-browser/
+
+The scheduled workflow also refreshes the regional aircraft snapshot. GitHub Pages is used for the development/prototype stage; it is not the planned hosting foundation for a paid commercial SaaS product.
 
 ## Data sources and limitations
 
-- Earthquakes: USGS Earthquake Hazards Program GeoJSON feed.
+- Basemap: OpenFreeMap / OpenStreetMap contributors.
+- Weather at a selected point: Open-Meteo.
+- Clouds, water vapour, natural-colour imagery and global precipitation: SSEC RealEarth, University of Wisconsin–Madison.
+- Regional radar: RainViewer.
+- German weather warnings: Deutscher Wetterdienst (DWD).
+- Earthquakes: USGS Earthquake Hazards Program.
+- Wildfires and volcanoes: NASA EONET.
+- Aircraft: ADSB.lol.
+- Ships: Open Waters AIS.
 - ISS position: Where the ISS at? API.
 - Place search: OpenStreetMap Nominatim.
 
-These are public services with their own availability, usage policies and rate limits. Data can be delayed or temporarily unavailable. The application does not claim to provide classified, exhaustive or guaranteed real-time intelligence. No flight or ship feed is included in this initial version; those require reliable provider access and, in some cases, credentials or usage agreements.
+Coverage, refresh frequency, delays, service availability and usage rights differ by provider. AIS and ADS-B coverage is incomplete and must not be used for navigation or safety-critical decisions. Global satellite precipitation is an estimate, not local weather radar. Public endpoints may impose rate limits and do not provide an availability guarantee.
 
-OpenStreetMap data © OpenStreetMap contributors. USGS and Where the ISS at? retain their respective data/API terms.
+**Commercial-use status:** The current public-data prototype is not automatically cleared for paid commercial use. Before monetization, review the provider terms, quotas, attribution, caching and redistribution rights in [docs/DATA_PROVIDERS_AND_COSTS.md](docs/DATA_PROVIDERS_AND_COSTS.md). In particular, Open-Meteo, RainViewer, ADSB.lol, Open Waters AIS and Nominatim require the documented usage restrictions to be respected. API credentials, where required, must be held server-side and must never be embedded in frontend code.
 
-## Project relationship and attribution
+## Project relationship, attribution and license
 
-This is an independent browser implementation inspired by the public-data globe concept of [God's Eye View by Bilawal Sidhu](https://github.com/bilawalsidhu/gods-eye-view). It is not the upstream project, is not endorsed by its author, and does not include the upstream source code or bundled datasets. The upstream project identifies God's Eye View as a trademark; this repository uses the name descriptively to identify the project context.
+This is an independent browser implementation inspired by the public-data globe concept of [God's Eye View by Bilawal Sidhu](https://github.com/bilawalsidhu/gods-eye-view). It is not the upstream project, is not endorsed by its author, and does not include upstream source code or bundled datasets.
 
-Application code in this repository is licensed under the MIT License. Third-party services, map tiles and data remain subject to their own terms.
+Application code in this repository is licensed under the MIT License. Third-party services, map tiles and data remain subject to their own terms and attribution requirements.
