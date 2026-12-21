@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add satellite/satweave-latest.png
+          git add public/satellite/satweave-latest.png
           if git diff --cached --quiet; then
             echo "SatWeave preview unchanged; no commit needed."
           else
