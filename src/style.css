@@ -161,3 +161,15 @@
 .panel::-webkit-scrollbar{width:7px}
 .panel::-webkit-scrollbar-track{background:#0a111b}
 .panel::-webkit-scrollbar-thumb{background:#30475c;border-radius:8px}
+
+
+/* Weather and severe-weather layers */
+.layer-icon.weather{color:#f5c85b}.layer-icon.radar{color:#63c8f2}.layer-icon.warning{color:#ffb454}
+.weather-readout{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.weather-readout>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:6px;border:1px solid #1d3041;border-radius:3px;background:#101f2e}
+.weather-readout small{font-size:7px;line-height:1.3;color:#8298ad;letter-spacing:.5px}
+.weather-readout b{font-size:10px;color:#e5f1fb;font-weight:600;overflow-wrap:anywhere}
+.weather-source{display:block;margin-top:8px;color:#71869b;font-size:8px}
+.weather-source a,.data-legend a{color:#8edcf0;text-decoration:none}
+#radar-legend,#warning-legend{min-width:190px}
+@media(max-width:700px){.weather-readout{gap:5px}.weather-readout>div{padding:5px}.weather-readout small{font-size:6px}.weather-readout b{font-size:9px}.weather-source{font-size:7px}}
