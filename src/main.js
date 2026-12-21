@@ -423,8 +423,8 @@ async function loadShipPhoto(name,mmsi,imo){
   }
   updateTargets('<div class="ship-photo-gallery">'+photos.map(photo=>'<a class="ship-photo-link" href="'+safeUrl(photo.source)+'" target="_blank" rel="noopener"><img class="ship-photo-image" src="'+safeUrl(photo.url)+'" alt="'+escapeHtml(name)+'" loading="lazy"><span>'+escapeHtml(photo.artist)+(photo.license?' · '+escapeHtml(photo.license):'')+'</span></a>').join('')+'</div><a class="ship-photo-more" href="'+searchUrl+'" target="_blank" rel="noopener">'+label('Weitere Schiffsfotos auf Wikimedia Commons','More vessel photos on Wikimedia Commons','Más fotos del buque en Wikimedia Commons')+' ↗</a>');
   currentTargets.forEach(current=>current.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{
-    img.closest('a')?.remove();
     const gallery=img.closest('.ship-photo-gallery');
+    img.closest('a')?.remove();
     if(gallery&&!gallery.querySelector('a'))gallery.innerHTML='<div class="ship-photo-empty">'+empty+'</div>';
   },{once:true})));
 }
