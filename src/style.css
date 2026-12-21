@@ -173,3 +173,48 @@
 .weather-source a,.data-legend a{color:#8edcf0;text-decoration:none}
 #radar-legend,#warning-legend{min-width:190px}
 @media(max-width:700px){.weather-readout{gap:5px}.weather-readout>div{padding:5px}.weather-readout small{font-size:6px}.weather-readout b{font-size:9px}.weather-source{font-size:7px}}
+
+
+/* Weather-service style conditions card */
+.layer-icon.clouds{color:#b7d7ee}
+.weather-service-card{overflow:hidden;padding:13px;border:1px solid #2a4359;border-radius:9px;background:linear-gradient(145deg,#172c40 0%,#102031 58%,#0d1a29 100%);box-shadow:0 7px 22px #0003;color:#eaf4fc}
+.weather-service-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.weather-eyebrow{font-size:7px;letter-spacing:1.2px;color:#8fb4ce;font-weight:800}
+.weather-service-top h2{margin:5px 0 2px;font-size:16px;line-height:1.2;color:#f2f8fd}
+.weather-service-top small{font-size:8px;color:#91a9bc}
+.weather-condition-icon{font-size:39px;line-height:1;filter:drop-shadow(0 3px 6px #0005)}
+.weather-temperature{display:flex;align-items:center;gap:13px;margin:12px 0 10px}
+.weather-temperature>strong{font-size:48px;line-height:.95;letter-spacing:-2px;font-weight:300;color:#fff}
+.weather-temperature>div{display:flex;flex-direction:column;gap:4px}
+.weather-temperature>div b{font-size:12px;color:#e8f4fc}
+.weather-temperature>div small{font-size:9px;color:#9bb2c5}
+.weather-day-range{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #ffffff19;border-bottom:1px solid #ffffff19;color:#9bb2c5;font-size:8px}
+.weather-day-range b{color:#eaf4fc;font-size:9px}
+.weather-day-range>i{height:13px;border-left:1px solid #ffffff30}
+.weather-rain-chance{margin-left:auto;color:#9ed8f2}
+.weather-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.weather-service-metric{display:grid;grid-template-columns:18px 1fr;align-items:center;column-gap:5px;padding:8px;border:1px solid #ffffff12;border-radius:6px;background:#ffffff08}
+.weather-service-metric>span{grid-row:span 2;color:#8ed5ef;font-size:16px;text-align:center}
+.weather-service-metric small{font-size:7px;color:#91a9bc;letter-spacing:.5px}
+.weather-service-metric b{font-size:11px;color:#f1f7fc}
+.weather-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}
+.weather-extra-grid>div{display:flex;flex-direction:column;gap:3px;padding:7px;border-radius:5px;background:#07142166}
+.weather-extra-grid small{font-size:7px;color:#91a9bc}
+.weather-extra-grid b{font-size:9px;color:#dcebf7}
+.weather-service-card footer{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff18;color:#718ba1;font-size:7px;line-height:1.45}
+.weather-service-card footer a{margin-left:auto;color:#8edcf0;text-decoration:none}
+.warning-event-item>span{display:flex;align-items:center;gap:7px}
+.warning-level-dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:50%;background:#a9b8c8;box-shadow:0 0 8px currentColor}
+.warning-level-dot.level-1{background:#f2d45a}.warning-level-dot.level-2{background:#f49a42}.warning-level-dot.level-3{background:#f05b62}.warning-level-dot.level-4{background:#c65be8}
+.warning-detail-card{padding:12px;border:1px solid #34495c;border-radius:7px;background:linear-gradient(145deg,#1b2b3c,#101c2a)}
+.warning-detail-heading{display:flex;align-items:center;gap:8px;color:#f3f7fb;font-size:10px;font-weight:700}
+.warning-detail-card h3{margin:10px 0 5px;color:#fff;font-size:17px}
+.warning-detail-card p{color:#c1d0dd;font-size:10px;line-height:1.5}
+.warning-detail-card .warning-area{margin:0 0 10px;color:#ffca80;font-weight:700}
+.warning-detail-card>div:not(.warning-detail-heading){display:flex;flex-direction:column;gap:3px;padding:7px 0;border-top:1px solid #ffffff16}
+.warning-detail-card>div small{font-size:7px;color:#8298ad;letter-spacing:.8px}
+.warning-detail-card>div b{font-size:10px;color:#e7f1f9}
+.warning-detail-card .warning-disclaimer{margin-top:10px;color:#8fa5b8;font-size:8px}
+.warning-detail-card a{color:#8edcf0;font-size:9px;text-decoration:none}
+#cloud-legend{min-width:190px}
+@media(max-width:700px){.weather-service-card{padding:10px}.weather-service-top h2{font-size:14px}.weather-condition-icon{font-size:33px}.weather-temperature>strong{font-size:42px}.weather-service-metric{padding:6px}.weather-service-card footer{font-size:6px}.warning-detail-card h3{font-size:15px}}
