@@ -725,7 +725,7 @@ $('search-form').addEventListener('submit', async event => {
   const matchesQuery = value => {
     const candidate = normalized(value);
     if (!candidate || candidate.length < 3 || q.length < 2) return false;
-    return candidate === q || candidate.includes(q) || q.includes(candidate);
+    return candidate === q || (q.length >= 3 && candidate.includes(q));
   };
   const coordinateMatch = query.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
   if (coordinateMatch) {
