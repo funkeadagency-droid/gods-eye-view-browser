@@ -246,14 +246,12 @@ async function loadAircraftPhoto(p) {
 function renderDetails(html) {
   $('details').className = 'details'; $('details').innerHTML = html;
   $('mobile-details').className = 'details'; $('mobile-details').innerHTML = html;
-  if (window.matchMedia('(max-width: 700px)').matches) {
-    $('detail-sheet').classList.add('is-visible');
-    if (sidePanel.classList.contains('is-open')) {
-      sidePanel.classList.remove('is-open');
-      panelToggle.setAttribute('aria-expanded', 'false');
-      panelToggle.setAttribute('aria-label', 'Seitenleiste öffnen');
-      panelToggle.textContent = '☰';
-    }
+  $('detail-sheet').classList.add('is-visible');
+  if (window.matchMedia('(max-width: 700px)').matches && sidePanel.classList.contains('is-open')) {
+    sidePanel.classList.remove('is-open');
+    panelToggle.setAttribute('aria-expanded', 'false');
+    panelToggle.setAttribute('aria-label', 'Seitenleiste öffnen');
+    panelToggle.textContent = '☰';
   }
 }
 let selectedShipMmsi = null;
