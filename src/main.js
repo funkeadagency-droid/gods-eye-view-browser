@@ -377,11 +377,11 @@ async function loadShipPhoto(name,mmsi,imo){
         action:'query',titles:titles.join('|'),prop:'imageinfo',
         iiprop:'url|extmetadata|size|mime',iiurlwidth:'1000'
       }).catch(error=>({requestError:error}))));
-      const normalize=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
       const normalizedName=normalize(shipName);
       const generic=new Set(['ship','ships','vessel','vessels','boat','boats','ferry','cruise','passenger','cargo','tanker','container','lines','line','shipping','company','the','mv','ms','ss','imo','tui','msc']);
       const strongTokens=normalizedName.split(' ').filter(token=>token.length>2&&!generic.has(token));
-      const rejectTerms=/\\b(interior|cabin|stateroom|deck plan|floor plan|brochure|logo|flag|map|diagram|model|miniature|toy|postcard|poster|drawing|schematic|engine room|blueprint)\\b/i;
+      const rejectTerms=/\b(interior|cabin|stateroom|deck plan|floor plan|brochure|logo|flag|map|diagram|model|miniature|toy|postcard|poster|drawing|schematic|engine room|blueprint)\b/i;
       const photos=[];
       for(const result of results){
         if(result.requestError||result.error)continue;
@@ -392,14 +392,14 @@ async function loadShipPhoto(name,mmsi,imo){
           const width=Number(info.width||0),height=Number(info.height||0),ratio=width/Math.max(1,height);
           if(width<700||height<280||ratio<0.65||ratio>4.5)continue;
           const meta=info.extmetadata||{};
-          const clean=v=>String(v||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&#160;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/\\s+/g,' ').trim();
+          const clean=v=>String(v||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&#160;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/\s+/g,' ').trim();
           const description=clean(meta.ImageDescription?.value);
           const title=String(page.title||'');
           const normalizedText=normalize(title+' '+description);
           if(rejectTerms.test(normalizedText))continue;
           const inExactImoCategory=imoTitles.includes(title);
           const exactName=normalizedName&&normalizedText.includes(normalizedName);
-          const tokenMatch=strongTokens.length>=1&&strongTokens.every(token=>normalizedText.split(' ').includes(token));
+          const tokenMatch=(strongTokens.length>=2||strongTokens[0]?.length>=6)&&strongTokens.every(token=>normalizedText.split(' ').includes(token));
           if(!inExactImoCategory&&!exactName&&!tokenMatch)continue;
           const score=(inExactImoCategory?100:0)+(exactName?50:0)+(tokenMatch?25:0)+Math.min(width,2400)/100;
           photos.push({title,url:info.thumburl,source:info.descriptionurl,artist:clean(meta.Artist?.value)||'Wikimedia Commons',license:clean(meta.LicenseShortName?.value)||'',description,score});
