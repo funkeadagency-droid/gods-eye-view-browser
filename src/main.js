@@ -723,6 +723,7 @@ function setCloudLayer(enabled){
   else map.setLayoutProperty('cloud-layer','visibility','visible');
   $('cloud-status').textContent=weatherLabel('RealEarth · Global Infrared · stündlich','RealEarth · Global Infrared · hourly','RealEarth · infrarrojo global · cada hora');
   syncSatelliteInfraredFallback();
+  syncSatWeaveInfraredFallback();
   syncLegendPositions();
 }
 function setRealEarthLayer(enabled,config){
@@ -747,6 +748,11 @@ function setGlobalRainLayer(enabled){
   setRealEarthLayer(enabled,{legend:'global-rain-legend',source:'global-rain-source',layer:'global-rain-layer',product:'c2accum1hr',opacity:0.76,status:'global-rain-status',statusText:['RealEarth · CMORPH2 · Niederschlag letzte Stunde','RealEarth · CMORPH2 · precipitation in the last hour','RealEarth · CMORPH2 · precipitación de la última hora'],attribution:'CMORPH2 1-Hour Precipitation · University of Wisconsin–Madison SSEC RealEarth'});
   // Keep the detailed regional radar above the global satellite estimate when both are enabled.
   if(enabled&&mapReady&&map.getLayer('global-rain-layer')&&map.getLayer('weather-radar-layer'))map.moveLayer('global-rain-layer','weather-radar-layer');
+}
+function syncSatWeaveInfraredFallback(){
+  if(!mapReady||!map.getLayer('satweave-ir-layer'))return;
+  const showFallback=$('toggle-satweave').checked&&!$('toggle-natural-satellite').checked;
+  map.setLayoutProperty('satweave-ir-layer','visibility',showFallback?'visible':'none');
 }
 function setNaturalSatelliteLayer(enabled){
   $('natural-satellite-legend').hidden=!enabled;
@@ -773,14 +779,18 @@ function setNaturalSatelliteLayer(enabled){
 
 function setSatWeaveLayer(enabled){
   $('satweave-legend').hidden=!enabled;
-  if(!enabled){if(map.getLayer('satweave-layer'))map.setLayoutProperty('satweave-layer','visibility','none');syncLegendPositions();return;}
+  if(!enabled){if(map.getLayer('satweave-layer'))map.setLayoutProperty('satweave-layer','visibility','none');syncSatWeaveInfraredFallback();syncLegendPositions();return;}
   if(!mapReady)return;
   // XYZ raster tiles are used instead of a single image source: MapLibre can
   // reproject these reliably on the globe projection.
   const tileUrl=`${import.meta.env.BASE_URL}satellite/tiles/{z}/{x}/{y}.png`;
+  const irTile='https://wms.ssec.wisc.edu/tiles/globalir/{z}/{x}/{y}.png';
+  if(!map.getSource('natural-satellite-ir-source'))map.addSource('natural-satellite-ir-source',{type:'raster',tiles:[irTile],tileSize:256,attribution:'Global Infrared · Source: SSEC RealEarth, UW-Madison',maxzoom:8});
+  if(!map.getLayer('satweave-ir-layer'))map.addLayer({id:'satweave-ir-layer',type:'raster',source:'natural-satellite-ir-source',paint:{'raster-opacity':0.62}},'earthquake-points');
   if(!map.getSource('satweave-source'))map.addSource('satweave-source',{type:'raster',tiles:[tileUrl],tileSize:256,minzoom:0,maxzoom:4,attribution:'SatWeave · Google Research · CC BY 4.0'});
   if(!map.getLayer('satweave-layer'))map.addLayer({id:'satweave-layer',type:'raster',source:'satweave-source',paint:{'raster-opacity':0.96,'raster-fade-duration':0}},'earthquake-points');
   else map.setLayoutProperty('satweave-layer','visibility','visible');
+  syncSatWeaveInfraredFallback();
   $('satweave-status').textContent=weatherLabel('SatWeave · RGB wo verfügbar, sonst Graustufen · stündlich','SatWeave · RGB where available, grayscale elsewhere · hourly','SatWeave · RGB donde disponible, escala de grises en el resto · cada hora');
   syncLegendPositions();
 }
