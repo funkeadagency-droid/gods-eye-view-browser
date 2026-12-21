@@ -41,7 +41,8 @@ if valid.mean() < 0.55:
     raise RuntimeError(f"Unexpectedly sparse SatWeave red-channel coverage: {valid.mean():.1%}")
 # Fixed reflectance stretch and gamma keep appearance stable between hourly updates.
 def stretch(channel):
-    return np.clip(channel / 72.0, 0.0, 1.0) ** 0.78
+    safe = np.nan_to_num(channel, nan=0.0, posinf=0.0, neginf=0.0)
+    return np.clip(safe / 72.0, 0.0, 1.0) ** 0.78
 r = stretch(red)
 g = stretch(green)
 b = stretch(blue)
