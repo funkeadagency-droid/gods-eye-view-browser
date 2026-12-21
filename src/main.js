@@ -14,6 +14,11 @@ app.innerHTML = `
     <aside class="panel" id="side-panel">
       <div class="panel-heading"><span data-i18n="overview">GLOBALE ÜBERSICHT</span><span class="muted">01 / 06</span></div>
       <div class="section-title"><span data-i18n="layers">DATENEBENEN</span> <span class="layer-count">06</span></div>
+      <div class="layer-group-title" data-i18n="weatherGroup">WETTER</div>
+      <label class="layer"><span class="layer-icon weather">☼</span><span><b data-i18n="weatherAtPoint">Wetter am Kartenpunkt</b><small id="weather-status" data-i18n="weatherClickHint">Aktuelle Werte per Kartenklick</small></span><input id="toggle-weather" type="checkbox"></label>
+      <section id="weather-insight" class="layer-insight" hidden><div class="insight-head"><strong id="weather-place">—</strong><span id="weather-updated" class="source-status">—</span></div><div id="weather-readout" class="weather-readout"><div class="event-empty" data-i18n="weatherClickHint">Kartenpunkt auswählen, um Wetterdaten abzurufen.</div></div><small class="weather-source">Open-Meteo · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Quelle</a></small></section>
+      <label class="layer"><span class="layer-icon radar">▦</span><span><b data-i18n="rainRadar">Niederschlagsradar</b><small id="radar-status">RainViewer · letzte 2 Stunden</small></span><input id="toggle-radar" type="checkbox"></label>
+      <label class="layer"><span class="layer-icon warning">⚠</span><span><b data-i18n="weatherWarnings">Amtliche Wetterwarnungen</b><small id="warning-status" data-i18n="warningGermanyOnly">DWD · Deutschland</small></span><input id="toggle-weather-warnings" type="checkbox"></label>
       <div class="layer-group-title" data-i18n="naturalEvents">NATUREREIGNISSE</div>
       <label class="layer"><span class="layer-icon quake">✳</span><span><b data-i18n="earthquakes">Erdbeben</b><small id="quake-period-label">USGS · letzte 24 Stunden</small></span><input id="toggle-quakes" type="checkbox"></label>
       <section id="quake-insight" class="layer-insight" hidden><div class="insight-head"><strong id="quake-summary-count">—</strong><span id="quake-summary-period">24 Stunden</span></div><div class="filter-panel"><label><span data-i18n="timeRange">ZEITRAUM</span><select id="quake-period" aria-label="Erdbeben-Zeitraum"><option value="all_day">24 Stunden</option><option value="all_week">7 Tage</option><option value="all_month">30 Tage</option></select></label><label><span data-i18n="minMagnitude">MINDEST-MAGNITUDE</span><select id="quake-min-mag" aria-label="Mindest-Magnitude"><option value="0">Alle</option><option value="2">M 2+</option><option value="3">M 3+</option><option value="4">M 4+</option><option value="5">M 5+</option></select></label></div><small id="quake-source-status" class="source-status">Warte auf Daten</small><div id="quake-event-list" class="event-list"></div></section>
@@ -37,7 +42,7 @@ app.innerHTML = `
       <div class="panel-footer"><span class="pulse"></span> <span data-i18n="sourcesLive">DATENQUELLEN DIREKT ABGEFRAGT</span></div>
     </aside>
     <section id="detail-sheet" class="detail-sheet" aria-live="polite"><div class="sheet-handle"></div><div class="sheet-heading"><span data-i18n="eventDetails">EREIGNISDETAILS</span><button id="close-detail" type="button" aria-label="Details schließen">×</button></div><div id="mobile-details" class="details empty"><span data-i18n="selectEvent">Wähle ein Ereignis aus.</span></div></section>
-    <section class="map-wrap"><div id="globe"></div><div id="aircraft-legend" class="data-legend aircraft-legend" hidden><strong data-i18n="aircraft">FLUGZEUGE</strong><span><i class="legend-dot aircraft-passenger"></i> <span data-i18n="airPassenger">Passagierflugzeuge</span></span><span><i class="legend-dot aircraft-cargo"></i> <span data-i18n="airCargo">Frachtflugzeuge</span></span><span><i class="legend-dot aircraft-private"></i> <span data-i18n="airPrivate">Privat / Business</span></span><span><i class="legend-dot aircraft-military"></i> <span data-i18n="airMilitary">Militär</span></span><span><i class="legend-dot aircraft-helicopter"></i> <span data-i18n="airHelicopter">Hubschrauber</span></span><span><i class="legend-dot aircraft-other"></i> <span data-i18n="airOther">Sonstige / unbekannt</span></span><small>ADSB.lol · ADS-B · ODbL 1.0</small></div><div id="ships-legend" class="data-legend ships-legend" hidden><strong data-i18n="ships">SCHIFFE</strong><span><i class="legend-dot ship-passenger"></i> <span data-i18n="shipPassenger">Passagier</span></span><span><i class="legend-dot ship-cargo"></i> <span data-i18n="shipCargo">Fracht</span></span><span><i class="legend-dot ship-tanker"></i> <span data-i18n="shipTanker">Tanker</span></span><span><i class="legend-dot ship-fishing"></i> <span data-i18n="shipFishing">Fischerei</span></span><span><i class="legend-dot ship-leisure"></i> <span data-i18n="shipLeisure">Freizeit</span></span><span><i class="legend-dot ship-other"></i> <span data-i18n="shipOther">Sonstige / unbekannt</span></span><small>Open Waters AIS · Quellenangaben in der Karte</small></div><div id="fire-legend" class="data-legend" hidden><strong>WALDBRÄNDE</strong><span><i class="legend-dot fire-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div id="volcano-legend" class="data-legend" hidden><strong>VULKANISCHE AKTIVITÄT</strong><span><i class="legend-dot volcano-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht" data-i18n-title="worldView">⌂</button><button id="compass-btn" class="compass-btn" type="button" title="Nach Norden ausrichten" data-i18n-title="resetNorth"><span class="compass-rotor"><span class="compass-n">N</span><span class="compass-needle" aria-hidden="true">↑</span></span></button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend data-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
+    <section class="map-wrap"><div id="globe"></div><div id="aircraft-legend" class="data-legend aircraft-legend" hidden><strong data-i18n="aircraft">FLUGZEUGE</strong><span><i class="legend-dot aircraft-passenger"></i> <span data-i18n="airPassenger">Passagierflugzeuge</span></span><span><i class="legend-dot aircraft-cargo"></i> <span data-i18n="airCargo">Frachtflugzeuge</span></span><span><i class="legend-dot aircraft-private"></i> <span data-i18n="airPrivate">Privat / Business</span></span><span><i class="legend-dot aircraft-military"></i> <span data-i18n="airMilitary">Militär</span></span><span><i class="legend-dot aircraft-helicopter"></i> <span data-i18n="airHelicopter">Hubschrauber</span></span><span><i class="legend-dot aircraft-other"></i> <span data-i18n="airOther">Sonstige / unbekannt</span></span><small>ADSB.lol · ADS-B · ODbL 1.0</small></div><div id="ships-legend" class="data-legend ships-legend" hidden><strong data-i18n="ships">SCHIFFE</strong><span><i class="legend-dot ship-passenger"></i> <span data-i18n="shipPassenger">Passagier</span></span><span><i class="legend-dot ship-cargo"></i> <span data-i18n="shipCargo">Fracht</span></span><span><i class="legend-dot ship-tanker"></i> <span data-i18n="shipTanker">Tanker</span></span><span><i class="legend-dot ship-fishing"></i> <span data-i18n="shipFishing">Fischerei</span></span><span><i class="legend-dot ship-leisure"></i> <span data-i18n="shipLeisure">Freizeit</span></span><span><i class="legend-dot ship-other"></i> <span data-i18n="shipOther">Sonstige / unbekannt</span></span><small>Open Waters AIS · Quellenangaben in der Karte</small></div><div id="radar-legend" class="data-legend" hidden><strong data-i18n="rainRadar">NIEDERSCHLAGSRADAR</strong><span data-i18n="radarRecent">Radarbilder der letzten 2 Stunden</span><small>Weather data by <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a></small></div><div id="warning-legend" class="data-legend" hidden><strong data-i18n="weatherWarnings">WETTERWARNUNGEN</strong><span data-i18n="warningGermanyOnly">DWD · Deutschland</span><small>Warndaten: <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutscher Wetterdienst</a></small></div><div id="fire-legend" class="data-legend" hidden><strong>WALDBRÄNDE</strong><span><i class="legend-dot fire-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div id="volcano-legend" class="data-legend" hidden><strong>VULKANISCHE AKTIVITÄT</strong><span><i class="legend-dot volcano-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht" data-i18n-title="worldView">⌂</button><button id="compass-btn" class="compass-btn" type="button" title="Nach Norden ausrichten" data-i18n-title="resetNorth"><span class="compass-rotor"><span class="compass-n">N</span><span class="compass-needle" aria-hidden="true">↑</span></span></button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend data-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
   </main>
   <footer class="statusbar"><span id="status">Initialisiere Globus …</span><span id="updated">Warte auf Daten</span><span>BUILD 0.2.0</span></footer>
 `;
@@ -45,9 +50,9 @@ app.innerHTML = `
 const $ = id => document.getElementById(id);
 const setStatus = message => { $('status').textContent = message; };
 const UI_TEXT = {
-de:{overview:'GLOBALE ÜBERSICHT',quakes24:'ERDBEBEN · 24H',issStatus:'ISS-STATUS',layers:'DATENEBENEN',earthquakes:'Erdbeben',last24:'USGS · letzte 24 Stunden',spaceStation:'Internationale Raumstation',currentPosition:'ISS · aktuelle Position',wildfires:'Waldbrände',volcanoes:'Vulkane',selectedObject:'AUSGEWÄHLTES OBJEKT',selectMarker:'Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.',sourcesLive:'DATENQUELLEN DIREKT ABGEFRAGT',eventDetails:'EREIGNISDETAILS',selectEvent:'Wähle ein Ereignis aus.',searchPlaceholder:'Ort, Schiff, Flugzeug, ISS, Vulkan oder Koordinaten suchen',search:'SUCHEN',quakePeriod:'ERDBEBEN-ZEITRAUM',minMagnitude:'MINDEST-MAGNITUDE',uiLabel:'OBERFLÄCHE',mapLabel:'KARTENSPRACHE',resetNorth:'Nach Norden ausrichten',naturalEvents:'NATUREREIGNISSE',space:'WELTRAUM',timeRange:'ZEITRAUM',eventsInPeriod:'EREIGNISSE IM ZEITRAUM',livePosition:'LIVE-POSITION',latitude:'BREITENGRAD',longitude:'LÄNGENGRAD',altitude:'HÖHE',velocity:'GESCHWINDIGKEIT',airTraffic:'LUFTVERKEHR',aircraft:'Flugzeuge',aircraftInView:'Flugzeuge im Kartenausschnitt',airborneOnly:'NUR IN DER LUFT',aircraftRefreshNote:'Europa: regionaler Live-Feed · weltweit: zusätzlich militärisch registrierte Flugzeuge · ADSB.lol',aircraftLiveLegend:'Live erfasste Flugzeuge',airPassenger:'Passagierflugzeuge',airCargo:'Frachtflugzeuge',airPrivate:'Privat / Business',airMilitary:'Militärflugzeuge',airHelicopter:'Hubschrauber',airOther:'Sonstige / unbekannt',maritime:'SEEVERKEHR',ships:'Schiffe',shipsInView:'Schiffe im Kartenausschnitt',shipsCoverageNote:'AIS-Empfang ist regional unterschiedlich und nicht vollständig. Nicht für Navigation geeignet.',shipPassenger:'Passagier',shipCargo:'Fracht',shipTanker:'Tanker',shipFishing:'Fischerei',shipLeisure:'Freizeit',shipOther:'Sonstige / unbekannt'},
-en:{overview:'GLOBAL OVERVIEW',quakes24:'EARTHQUAKES · 24H',issStatus:'ISS STATUS',layers:'DATA LAYERS',earthquakes:'Earthquakes',last24:'USGS · last 24 hours',spaceStation:'International Space Station',currentPosition:'ISS · current position',wildfires:'Wildfires',volcanoes:'Volcanoes',selectedObject:'SELECTED OBJECT',selectMarker:'Select a marker on the globe to view available information.',sourcesLive:'DATA SOURCES QUERIED DIRECTLY',eventDetails:'EVENT DETAILS',selectEvent:'Select an event.',searchPlaceholder:'Search places, ships, aircraft, ISS, volcanoes or coordinates',search:'SEARCH',quakePeriod:'EARTHQUAKE PERIOD',minMagnitude:'MINIMUM MAGNITUDE',uiLabel:'INTERFACE',mapLabel:'MAP LABELS',resetNorth:'Align to north',naturalEvents:'NATURAL EVENTS',space:'SPACE',timeRange:'TIME RANGE',eventsInPeriod:'EVENTS IN PERIOD',livePosition:'LIVE POSITION',latitude:'LATITUDE',longitude:'LONGITUDE',altitude:'ALTITUDE',velocity:'VELOCITY',airTraffic:'AIR TRAFFIC',aircraft:'Aircraft',aircraftInView:'Aircraft in map view',airborneOnly:'AIRBORNE ONLY',aircraftRefreshNote:'Europe: regional live feed · worldwide: additional military-registered aircraft · ADSB.lol',aircraftLiveLegend:'Aircraft detected live',airPassenger:'Passenger aircraft',airCargo:'Cargo aircraft',airPrivate:'Private / business',airMilitary:'Military aircraft',airHelicopter:'Helicopters',airOther:'Other / unknown',maritime:'MARITIME TRAFFIC',ships:'Ships',shipsInView:'Ships in map view',shipsCoverageNote:'AIS reception varies by region and is incomplete. Not for navigation.',shipPassenger:'Passenger',shipCargo:'Cargo',shipTanker:'Tankers',shipFishing:'Fishing',shipLeisure:'Leisure',shipOther:'Other / unknown'},
-es:{overview:'VISTA GLOBAL',quakes24:'TERREMOTOS · 24 H',issStatus:'ESTADO DE LA EEI',layers:'CAPAS DE DATOS',earthquakes:'Terremotos',last24:'USGS · últimas 24 horas',spaceStation:'Estación Espacial Internacional',currentPosition:'EEI · posición actual',wildfires:'Incendios forestales',volcanoes:'Volcanes',selectedObject:'OBJETO SELECCIONADO',selectMarker:'Selecciona un marcador del globo para ver la información disponible.',sourcesLive:'FUENTES DE DATOS CONSULTADAS DIRECTAMENTE',eventDetails:'DETALLES DEL EVENTO',selectEvent:'Selecciona un evento.',searchPlaceholder:'Buscar lugares, barcos, aviones, EEI, volcanes o coordenadas',search:'BUSCAR',quakePeriod:'PERÍODO DE TERREMOTOS',minMagnitude:'MAGNITUD MÍNIMA',uiLabel:'INTERFAZ',mapLabel:'IDIOMA DEL MAPA',resetNorth:'Orientar hacia el norte',naturalEvents:'FENÓMENOS NATURALES',space:'ESPACIO',timeRange:'PERÍODO',eventsInPeriod:'EVENTOS EN EL PERÍODO',livePosition:'POSICIÓN EN DIRECTO',latitude:'LATITUD',longitude:'LONGITUD',altitude:'ALTITUD',velocity:'VELOCIDAD',airTraffic:'TRÁFICO AÉREO',aircraft:'Aeronaves',aircraftInView:'Aeronaves en el área visible',airborneOnly:'SOLO EN VUELO',aircraftRefreshNote:'Europa: datos regionales en directo · mundial: aeronaves militares adicionales · ADSB.lol',aircraftLiveLegend:'Aeronaves detectadas en directo',airPassenger:'Aviones de pasajeros',airCargo:'Aviones de carga',airPrivate:'Privados / negocios',airMilitary:'Aeronaves militares',airHelicopter:'Helicópteros',airOther:'Otros / desconocidos',maritime:'TRÁFICO MARÍTIMO',ships:'Buques',shipsInView:'Buques en el área visible',shipsCoverageNote:'La recepción AIS varía según la región y es incompleta. No apta para navegación.',shipPassenger:'Pasajeros',shipCargo:'Carga',shipTanker:'Petroleros',shipFishing:'Pesca',shipLeisure:'Recreo',shipOther:'Otros / desconocidos'}
+de:{weatherGroup:'WETTER',weatherAtPoint:'Wetter am Kartenpunkt',weatherClickHint:'Aktuelle Werte per Kartenklick',rainRadar:'Niederschlagsradar',weatherWarnings:'Amtliche Wetterwarnungen',warningGermanyOnly:'DWD · Deutschland',radarRecent:'Radarbilder der letzten 2 Stunden',overview:'GLOBALE ÜBERSICHT',quakes24:'ERDBEBEN · 24H',issStatus:'ISS-STATUS',layers:'DATENEBENEN',earthquakes:'Erdbeben',last24:'USGS · letzte 24 Stunden',spaceStation:'Internationale Raumstation',currentPosition:'ISS · aktuelle Position',wildfires:'Waldbrände',volcanoes:'Vulkane',selectedObject:'AUSGEWÄHLTES OBJEKT',selectMarker:'Wähle einen Marker auf dem Globus aus, um verfügbare Informationen anzuzeigen.',sourcesLive:'DATENQUELLEN DIREKT ABGEFRAGT',eventDetails:'EREIGNISDETAILS',selectEvent:'Wähle ein Ereignis aus.',searchPlaceholder:'Ort, Schiff, Flugzeug, ISS, Vulkan oder Koordinaten suchen',search:'SUCHEN',quakePeriod:'ERDBEBEN-ZEITRAUM',minMagnitude:'MINDEST-MAGNITUDE',uiLabel:'OBERFLÄCHE',mapLabel:'KARTENSPRACHE',resetNorth:'Nach Norden ausrichten',naturalEvents:'NATUREREIGNISSE',space:'WELTRAUM',timeRange:'ZEITRAUM',eventsInPeriod:'EREIGNISSE IM ZEITRAUM',livePosition:'LIVE-POSITION',latitude:'BREITENGRAD',longitude:'LÄNGENGRAD',altitude:'HÖHE',velocity:'GESCHWINDIGKEIT',airTraffic:'LUFTVERKEHR',aircraft:'Flugzeuge',aircraftInView:'Flugzeuge im Kartenausschnitt',airborneOnly:'NUR IN DER LUFT',aircraftRefreshNote:'Europa: regionaler Live-Feed · weltweit: zusätzlich militärisch registrierte Flugzeuge · ADSB.lol',aircraftLiveLegend:'Live erfasste Flugzeuge',airPassenger:'Passagierflugzeuge',airCargo:'Frachtflugzeuge',airPrivate:'Privat / Business',airMilitary:'Militärflugzeuge',airHelicopter:'Hubschrauber',airOther:'Sonstige / unbekannt',maritime:'SEEVERKEHR',ships:'Schiffe',shipsInView:'Schiffe im Kartenausschnitt',shipsCoverageNote:'AIS-Empfang ist regional unterschiedlich und nicht vollständig. Nicht für Navigation geeignet.',shipPassenger:'Passagier',shipCargo:'Fracht',shipTanker:'Tanker',shipFishing:'Fischerei',shipLeisure:'Freizeit',shipOther:'Sonstige / unbekannt'},
+en:{weatherGroup:'WEATHER',weatherAtPoint:'Weather at map point',weatherClickHint:'Select a map point for current conditions',rainRadar:'Precipitation radar',weatherWarnings:'Official weather alerts',warningGermanyOnly:'DWD · Germany only',radarRecent:'Radar images from the last 2 hours',overview:'GLOBAL OVERVIEW',quakes24:'EARTHQUAKES · 24H',issStatus:'ISS STATUS',layers:'DATA LAYERS',earthquakes:'Earthquakes',last24:'USGS · last 24 hours',spaceStation:'International Space Station',currentPosition:'ISS · current position',wildfires:'Wildfires',volcanoes:'Volcanoes',selectedObject:'SELECTED OBJECT',selectMarker:'Select a marker on the globe to view available information.',sourcesLive:'DATA SOURCES QUERIED DIRECTLY',eventDetails:'EVENT DETAILS',selectEvent:'Select an event.',searchPlaceholder:'Search places, ships, aircraft, ISS, volcanoes or coordinates',search:'SEARCH',quakePeriod:'EARTHQUAKE PERIOD',minMagnitude:'MINIMUM MAGNITUDE',uiLabel:'INTERFACE',mapLabel:'MAP LABELS',resetNorth:'Align to north',naturalEvents:'NATURAL EVENTS',space:'SPACE',timeRange:'TIME RANGE',eventsInPeriod:'EVENTS IN PERIOD',livePosition:'LIVE POSITION',latitude:'LATITUDE',longitude:'LONGITUDE',altitude:'ALTITUDE',velocity:'VELOCITY',airTraffic:'AIR TRAFFIC',aircraft:'Aircraft',aircraftInView:'Aircraft in map view',airborneOnly:'AIRBORNE ONLY',aircraftRefreshNote:'Europe: regional live feed · worldwide: additional military-registered aircraft · ADSB.lol',aircraftLiveLegend:'Aircraft detected live',airPassenger:'Passenger aircraft',airCargo:'Cargo aircraft',airPrivate:'Private / business',airMilitary:'Military aircraft',airHelicopter:'Helicopters',airOther:'Other / unknown',maritime:'MARITIME TRAFFIC',ships:'Ships',shipsInView:'Ships in map view',shipsCoverageNote:'AIS reception varies by region and is incomplete. Not for navigation.',shipPassenger:'Passenger',shipCargo:'Cargo',shipTanker:'Tankers',shipFishing:'Fishing',shipLeisure:'Leisure',shipOther:'Other / unknown'},
+es:{weatherGroup:'TIEMPO',weatherAtPoint:'Tiempo en el punto del mapa',weatherClickHint:'Selecciona un punto para ver el tiempo actual',rainRadar:'Radar de precipitación',weatherWarnings:'Avisos meteorológicos oficiales',warningGermanyOnly:'DWD · solo Alemania',radarRecent:'Imágenes de radar de las últimas 2 horas',overview:'VISTA GLOBAL',quakes24:'TERREMOTOS · 24 H',issStatus:'ESTADO DE LA EEI',layers:'CAPAS DE DATOS',earthquakes:'Terremotos',last24:'USGS · últimas 24 horas',spaceStation:'Estación Espacial Internacional',currentPosition:'EEI · posición actual',wildfires:'Incendios forestales',volcanoes:'Volcanes',selectedObject:'OBJETO SELECCIONADO',selectMarker:'Selecciona un marcador del globo para ver la información disponible.',sourcesLive:'FUENTES DE DATOS CONSULTADAS DIRECTAMENTE',eventDetails:'DETALLES DEL EVENTO',selectEvent:'Selecciona un evento.',searchPlaceholder:'Buscar lugares, barcos, aviones, EEI, volcanes o coordenadas',search:'BUSCAR',quakePeriod:'PERÍODO DE TERREMOTOS',minMagnitude:'MAGNITUD MÍNIMA',uiLabel:'INTERFAZ',mapLabel:'IDIOMA DEL MAPA',resetNorth:'Orientar hacia el norte',naturalEvents:'FENÓMENOS NATURALES',space:'ESPACIO',timeRange:'PERÍODO',eventsInPeriod:'EVENTOS EN EL PERÍODO',livePosition:'POSICIÓN EN DIRECTO',latitude:'LATITUD',longitude:'LONGITUD',altitude:'ALTITUD',velocity:'VELOCIDAD',airTraffic:'TRÁFICO AÉREO',aircraft:'Aeronaves',aircraftInView:'Aeronaves en el área visible',airborneOnly:'SOLO EN VUELO',aircraftRefreshNote:'Europa: datos regionales en directo · mundial: aeronaves militares adicionales · ADSB.lol',aircraftLiveLegend:'Aeronaves detectadas en directo',airPassenger:'Aviones de pasajeros',airCargo:'Aviones de carga',airPrivate:'Privados / negocios',airMilitary:'Aeronaves militares',airHelicopter:'Helicópteros',airOther:'Otros / desconocidos',maritime:'TRÁFICO MARÍTIMO',ships:'Buques',shipsInView:'Buques en el área visible',shipsCoverageNote:'La recepción AIS varía según la región y es incompleta. No apta para navegación.',shipPassenger:'Pasajeros',shipCargo:'Carga',shipTanker:'Petroleros',shipFishing:'Pesca',shipLeisure:'Recreo',shipOther:'Otros / desconocidos'}
 };
 const uiLanguageSelect = $('ui-language');
 const languageSelect = $('map-language');
@@ -79,7 +84,8 @@ const DATA_LAYERS = {
   iss: { toggle: 'toggle-iss', source: 'iss', features: () => issFeature ? [issFeature] : [], enabled: true },
   wildfires: { toggle: 'toggle-fires', source: 'wildfires', legend: 'fire-legend', features: () => wildfireFeatures, enabled: false },
   volcanoes: { toggle: 'toggle-volcanoes', source: 'volcanoes', legend: 'volcano-legend', features: () => volcanoFeatures, enabled: false },
-  aircraft: { toggle: 'toggle-aircraft', source: 'aircraft', legend: 'aircraft-legend', features: () => aircraftFeatures, enabled: false }
+  aircraft: { toggle: 'toggle-aircraft', source: 'aircraft', legend: 'aircraft-legend', features: () => aircraftFeatures, enabled: false },
+  weather: { toggle: 'toggle-weather', source: 'weather-point', features: () => weatherFeature ? [weatherFeature] : [], enabled: false }
 };
 function syncLayer(layerKey) {
   const layer = DATA_LAYERS[layerKey];
@@ -88,7 +94,7 @@ function syncLayer(layerKey) {
   const source = map.getSource(layer.source);
   if (source) source.setData({ type: 'FeatureCollection', features: enabled ? layer.features() : [] });
   if (layer.legend) $(layer.legend).hidden = !enabled;
-  const insightId={earthquakes:'quake-insight',iss:'iss-insight',wildfires:'wildfire-insight',volcanoes:'volcano-insight',aircraft:'aircraft-insight'}[layerKey];
+  const insightId={earthquakes:'quake-insight',iss:'iss-insight',wildfires:'wildfire-insight',volcanoes:'volcano-insight',aircraft:'aircraft-insight',weather:'weather-insight'}[layerKey];
   if(insightId)$(insightId).hidden=!enabled;
   if(layerKey==='earthquakes')renderEventList('quake-event-list',quakeFeatures,'earthquakes');
   if(layerKey==='wildfires')renderEventList('wildfire-event-list',wildfireFeatures,'wildfires');
@@ -97,7 +103,7 @@ function syncLayer(layerKey) {
   syncLegendPositions();
 }
 function syncLegendPositions() {
-  const legends = ['quake-legend', 'fire-legend', 'volcano-legend', 'aircraft-legend', 'ships-legend'].map($).filter(el => el && !el.hidden);
+  const legends = ['quake-legend', 'fire-legend', 'volcano-legend', 'aircraft-legend', 'ships-legend', 'radar-legend', 'warning-legend'].map($).filter(el => el && !el.hidden);
   let offset = window.matchMedia('(max-width: 700px)').matches ? 10 : 14;
   for (const legend of legends) {
     legend.style.bottom = offset + 'px';
@@ -182,6 +188,8 @@ map.on('load', () => {
     }
   });
   map.addSource('iss', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addSource('weather-point', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'weather-point-marker', type: 'circle', source: 'weather-point', paint: { 'circle-radius': 8, 'circle-color': '#f5c85b', 'circle-stroke-color': '#fff3c4', 'circle-stroke-width': 2, 'circle-opacity': 0.96 } });
   addShipIcons();
   map.addSource('aircraft', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addSource('aircraft-track', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -199,6 +207,7 @@ map.on('load', () => {
   syncLayer('earthquakes');
   syncLayer('iss');
   syncLayer('aircraft');
+  syncLayer('weather');
   setStatus('Globus bereit · OpenFreeMap verbunden');
   loadQuakes();
   loadIss();
@@ -567,6 +576,97 @@ async function loadEonetCategory(category) {
   }
 }
 
+let weatherFeature = null;
+let weatherRequestActive = false;
+function weatherCodeLabel(code,lang=uiLanguageSelect.value){
+  const labels={
+    0:['Klarer Himmel','Clear sky','Cielo despejado'],1:['Überwiegend klar','Mainly clear','Principalmente despejado'],2:['Teilweise bewölkt','Partly cloudy','Parcialmente nublado'],3:['Bedeckt','Overcast','Cubierto'],
+    45:['Nebel','Fog','Niebla'],48:['Nebel mit Reif','Depositing rime fog','Niebla con escarcha'],
+    51:['Leichter Nieselregen','Light drizzle','Llovizna ligera'],53:['Mäßiger Nieselregen','Moderate drizzle','Llovizna moderada'],55:['Starker Nieselregen','Dense drizzle','Llovizna intensa'],56:['Gefrierender Nieselregen','Freezing drizzle','Llovizna helada'],57:['Starker gefrierender Nieselregen','Dense freezing drizzle','Llovizna helada intensa'],
+    61:['Leichter Regen','Slight rain','Lluvia ligera'],63:['Mäßiger Regen','Moderate rain','Lluvia moderada'],65:['Starker Regen','Heavy rain','Lluvia intensa'],66:['Gefrierender Regen','Freezing rain','Lluvia helada'],67:['Starker gefrierender Regen','Heavy freezing rain','Lluvia helada intensa'],
+    71:['Leichter Schneefall','Slight snow fall','Nevada ligera'],73:['Mäßiger Schneefall','Moderate snow fall','Nevada moderada'],75:['Starker Schneefall','Heavy snow fall','Nevada intensa'],77:['Schneegriesel','Snow grains','Granos de nieve'],
+    80:['Leichte Regenschauer','Slight rain showers','Chubascos ligeros'],81:['Mäßige Regenschauer','Moderate rain showers','Chubascos moderados'],82:['Heftige Regenschauer','Violent rain showers','Chubascos violentos'],85:['Leichte Schneeschauer','Slight snow showers','Chubascos de nieve ligeros'],86:['Starke Schneeschauer','Heavy snow showers','Chubascos de nieve intensos'],
+    95:['Gewitter','Thunderstorm','Tormenta'],96:['Gewitter mit leichtem Hagel','Thunderstorm with slight hail','Tormenta con granizo ligero'],99:['Gewitter mit starkem Hagel','Thunderstorm with heavy hail','Tormenta con granizo intenso']
+  };
+  return labels[Number(code)]?.[lang==='en'?1:lang==='es'?2:0]||(lang==='en'?'Conditions unavailable':lang==='es'?'Condiciones no disponibles':'Wetterlage nicht verfügbar');
+}
+function weatherLabel(de,en,es){return uiLanguageSelect.value==='en'?en:uiLanguageSelect.value==='es'?es:de;}
+function weatherValue(value,unit,digits=0){return Number.isFinite(Number(value))?Number(value).toFixed(digits)+' '+unit:'—';}
+async function loadWeatherAt(lat,lon,label=''){
+  if(weatherRequestActive)return;
+  weatherRequestActive=true;
+  const lang=uiLanguageSelect.value;
+  $('weather-status').textContent=weatherLabel('Open-Meteo · lade Wetterdaten …','Open-Meteo · loading weather …','Open-Meteo · cargando tiempo …');
+  try{
+    const url=new URL('https://api.open-meteo.com/v1/forecast');
+    url.search=new URLSearchParams({latitude:String(lat),longitude:String(lon),current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',forecast_days:'1',timezone:'auto',wind_speed_unit:'kmh'});
+    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw new Error('Open-Meteo HTTP '+response.status);
+    const data=await response.json(),c=data.current||{},d=data.daily||{};
+    weatherFeature={type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},properties:{kind:'weather',latitude:lat,longitude:lon,temperature:c.temperature_2m,weatherCode:c.weather_code}};
+    if(map.getSource('weather-point'))map.getSource('weather-point').setData({type:'FeatureCollection',features:$('toggle-weather').checked?[weatherFeature]:[]});
+    const locale=lang==='en'?'en-US':lang==='es'?'es-ES':'de-DE';
+    $('weather-place').textContent=label||lat.toFixed(2)+'°, '+lon.toFixed(2)+'°';
+    $('weather-updated').textContent=c.time?new Date(c.time).toLocaleString(locale):new Date().toLocaleString(locale);
+    $('weather-status').textContent=weatherLabel('Open-Meteo · aktualisiert '+new Date().toLocaleTimeString(locale),'Open-Meteo · updated '+new Date().toLocaleTimeString(locale),'Open-Meteo · actualizado '+new Date().toLocaleTimeString(locale));
+    const direction=Number.isFinite(Number(c.wind_direction_10m))?Math.round(c.wind_direction_10m)+'°':'—';
+    const rows=[
+      [weatherLabel('WETTER','CONDITIONS','TIEMPO'),weatherCodeLabel(c.weather_code)],
+      [weatherLabel('TEMPERATUR','TEMPERATURE','TEMPERATURA'),weatherValue(c.temperature_2m,'°C',1)],
+      [weatherLabel('GEFÜHLT','FEELS LIKE','SENSACIÓN'),weatherValue(c.apparent_temperature,'°C',1)],
+      [weatherLabel('LUFTFEUCHTIGKEIT','HUMIDITY','HUMEDAD'),weatherValue(c.relative_humidity_2m,'%')],
+      [weatherLabel('WIND','WIND','VIENTO'),weatherValue(c.wind_speed_10m,'km/h')+' · '+direction],
+      [weatherLabel('BÖEN','GUSTS','RÁFAGAS'),weatherValue(c.wind_gusts_10m,'km/h')],
+      [weatherLabel('NIEDERSCHLAG','PRECIPITATION','PRECIPITACIÓN'),weatherValue(c.precipitation,'mm')],
+      [weatherLabel('BEWÖLKUNG','CLOUD COVER','NUBOSIDAD'),weatherValue(c.cloud_cover,'%')],
+      [weatherLabel('LUFTDRUCK','PRESSURE','PRESIÓN'),weatherValue(c.pressure_msl,'hPa')],
+      [weatherLabel('TAGESHÖCHST','DAILY HIGH','MÁXIMA DIARIA'),weatherValue(d.temperature_2m_max?.[0],'°C',1)],
+      [weatherLabel('TAGESTIEFST','DAILY LOW','MÍNIMA DIARIA'),weatherValue(d.temperature_2m_min?.[0],'°C',1)],
+      [weatherLabel('REGENWAHRSCHEINLICHKEIT','PRECIPITATION CHANCE','PROBABILIDAD DE LLUVIA'),weatherValue(d.precipitation_probability_max?.[0],'%')]
+    ];
+    $('weather-readout').innerHTML=rows.map(([k,v])=>'<div><small>'+escapeHtml(k)+'</small><b>'+escapeHtml(v)+'</b></div>').join('');
+    const html='<div class="tag">OPEN-METEO · '+weatherLabel('AKTUELLES WETTER','CURRENT WEATHER','TIEMPO ACTUAL')+'</div><h3>'+escapeHtml(label||weatherLabel('Ausgewählter Kartenpunkt','Selected map point','Punto seleccionado'))+'</h3><div class="big-value">'+weatherValue(c.temperature_2m,'°C',1)+'</div><p>'+escapeHtml(weatherCodeLabel(c.weather_code))+'</p><dl>'+rows.map(([k,v])=>'<dt>'+escapeHtml(k)+'</dt><dd>'+escapeHtml(v)+'</dd>').join('')+'<dt>POSITION</dt><dd>'+lat.toFixed(4)+'°, '+lon.toFixed(4)+'°</dd></dl><small>'+weatherLabel('Modellbasierte Wetterdaten, keine amtliche Warnung.','Model-based weather data, not an official alert.','Datos meteorológicos de modelos, no un aviso oficial.')+'</small><p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo · '+weatherLabel('Datenquelle','data source','fuente de datos')+' ↗</a></p>';
+    renderDetails(html);stamp();
+  }catch(error){
+    $('weather-status').textContent=weatherLabel('Open-Meteo · Daten nicht verfügbar','Open-Meteo · data unavailable','Open-Meteo · datos no disponibles');
+    $('weather-readout').innerHTML='<div class="event-empty">'+escapeHtml(error.message)+'</div>';
+  }finally{weatherRequestActive=false;}
+}
+async function loadRainRadar(){
+  if(!mapReady||!$('toggle-radar').checked)return;
+  const lang=uiLanguageSelect.value;
+  $('radar-status').textContent=weatherLabel('RainViewer · lade Radar …','RainViewer · loading radar …','RainViewer · cargando radar …');
+  try{
+    const response=await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw new Error('RainViewer HTTP '+response.status);
+    const data=await response.json(),frames=data.radar?.past||[],frame=frames[frames.length-1];
+    if(!frame)throw new Error('Keine Radarframes verfügbar');
+    const tile=String(data.host).replace(/\/$/,'')+frame.path+'/256/{z}/{x}/{y}/2/1_1.png';
+    if(map.getLayer('weather-radar-layer'))map.removeLayer('weather-radar-layer');
+    if(map.getSource('weather-radar'))map.removeSource('weather-radar');
+    map.addSource('weather-radar',{type:'raster',tiles:[tile],tileSize:256,attribution:'Weather data by RainViewer',maxzoom:7});
+    map.addLayer({id:'weather-radar-layer',type:'raster',source:'weather-radar',paint:{'raster-opacity':0.68}},'earthquake-points');
+    $('radar-status').textContent=weatherLabel('RainViewer · Radarstand ','RainViewer · radar time ','RainViewer · radar de ')+new Date(frame.time*1000).toLocaleTimeString(lang==='en'?'en-US':lang==='es'?'es-ES':'de-DE');
+    stamp();
+  }catch(error){$('radar-status').textContent=weatherLabel('RainViewer · Radar nicht verfügbar','RainViewer · radar unavailable','RainViewer · radar no disponible');console.warn('RainViewer radar unavailable:',error);}
+}
+function setDwdWarningsLayer(enabled){
+  const sourceId='dwd-warnings';
+  if(!enabled){
+    if(map.getLayer('dwd-warnings-layer'))map.setLayoutProperty('dwd-warnings-layer','visibility','none');
+    $('warning-status').textContent=weatherLabel('DWD · Deutschland','DWD · Germany only','DWD · solo Alemania');return;
+  }
+  if(!mapReady)return;
+  const wms='https://maps.dwd.de/geoserver/dwd/wms/?service=WMS&version=1.1.1&request=GetMap&layers=dwd:Warnungen_Gemeinden_vereinigt&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}';
+  if(!map.getSource(sourceId))map.addSource(sourceId,{type:'raster',tiles:[wms],tileSize:256,attribution:'Warndaten © Deutscher Wetterdienst'});
+  if(!map.getLayer('dwd-warnings-layer'))map.addLayer({id:'dwd-warnings-layer',type:'raster',source:sourceId,paint:{'raster-opacity':0.72}},'earthquake-points');
+  else map.setLayoutProperty('dwd-warnings-layer','visibility','visible');
+  $('warning-status').textContent=weatherLabel('DWD · amtliche Warngebiete in Deutschland','DWD · official warning areas in Germany','DWD · zonas oficiales de aviso en Alemania');
+}
+map.on('error',event=>{
+  if(event.sourceId==='weather-radar')$('radar-status').textContent=weatherLabel('RainViewer · Kacheln nicht erreichbar','RainViewer · tiles unavailable','RainViewer · mosaicos no disponibles');
+  if(event.sourceId==='dwd-warnings')$('warning-status').textContent=weatherLabel('DWD · Warnkarten nicht erreichbar','DWD · warning tiles unavailable','DWD · mapas de avisos no disponibles');
+});
 function classifyAircraft(p){
   const type=String(p.aircraftType||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   const operator=String(p.operator||'').toLowerCase();
@@ -658,6 +758,15 @@ async function loadIss() {
     setStatus('ISS-Daten momentan nicht erreichbar');
   }
 }
+map.on('click', event => {
+  if(!$('toggle-weather').checked)return;
+  const interactive=['earthquake-points','wildfire-points','volcano-points','aircraft-points','iss-point','iss-label'];
+  if(map.getLayer('ship-points'))interactive.push('ship-points');
+  const hits=map.queryRenderedFeatures(event.point,{layers:interactive.filter(id=>map.getLayer(id))});
+  if(hits.length)return;
+  const [lon,lat]=event.lngLat.toArray();
+  loadWeatherAt(lat,lon);
+});
 map.on('click', 'earthquake-points', event => { const f = event.features?.[0]; if (f) showDetails(f); });
 map.on('click', 'wildfire-points', event => { const f = event.features?.[0]; if (f) showDetails(f); });
 map.on('click', 'volcano-points', event => { const f = event.features?.[0]; if (f) showDetails(f); });
@@ -694,6 +803,9 @@ $('toggle-ships').addEventListener('change',()=>{
   syncLegendPositions();
 });
 $('aircraft-airborne-only').addEventListener('change',applyAircraftFilter);
+$('toggle-weather').addEventListener('change', () => {syncLayer('weather');if($('toggle-weather').checked)$('weather-status').textContent=weatherLabel('Open-Meteo · auf einen Kartenpunkt klicken','Open-Meteo · click the map','Open-Meteo · pulsa en el mapa');});
+$('toggle-radar').addEventListener('change',()=>{const enabled=$('toggle-radar').checked;$('radar-legend').hidden=!enabled;if(enabled)loadRainRadar();else if(map.getLayer('weather-radar-layer'))map.setLayoutProperty('weather-radar-layer','visibility','none');syncLegendPositions();});
+$('toggle-weather-warnings').addEventListener('change',()=>{const enabled=$('toggle-weather-warnings').checked;$('warning-legend').hidden=!enabled;setDwdWarningsLayer(enabled);syncLegendPositions();});
 $('toggle-fires').addEventListener('change', () => syncLayer('wildfires'));
 $('toggle-volcanoes').addEventListener('change', () => syncLayer('volcanoes'));
 $('wildfire-period').addEventListener('change', () => loadEonetCategory('wildfires'));
@@ -811,6 +923,7 @@ $('search-form').addEventListener('submit', async event => {
   } catch(error) {setStatus('Suche fehlgeschlagen: '+error.message);}
 });
 setInterval(() => { if (mapReady) loadQuakes(); }, 5 * 60 * 1000);
+setInterval(() => { if (mapReady && $('toggle-radar').checked) loadRainRadar(); }, 10 * 60 * 1000);
 setInterval(() => { if (mapReady) loadIss(); }, 15 * 1000);
 setInterval(() => { if (mapReady && $('toggle-aircraft').checked) loadAircraft(); }, 5 * 60 * 1000);
 map.on('moveend',()=>{if(mapReady&&$('toggle-aircraft').checked)applyAircraftFilter();if(mapReady&&$('toggle-ships').checked)updateShipCount();});
