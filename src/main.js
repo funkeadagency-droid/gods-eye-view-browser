@@ -1,3 +1,4 @@
+import {mountOrbits} from './orbits.js';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
@@ -44,6 +45,15 @@ app.innerHTML = `
       <div class="layer-group-title" data-i18n="space">WELTRAUM</div>
       <label class="layer"><span class="layer-icon orbit">⌁</span><span><b data-i18n="spaceStation">Internationale Raumstation</b><small data-i18n="currentPosition">ISS · aktuelle Position</small></span><input id="toggle-iss" type="checkbox" checked></label>
       <section id="iss-insight" class="layer-insight" hidden><div class="insight-head"><strong data-i18n="livePosition">LIVE-POSITION</strong><span id="iss-source-status" class="source-status">Warte auf Daten</span></div><div class="iss-readout"><div><small data-i18n="latitude">BREITENGRAD</small><b id="iss-latitude">—</b></div><div><small data-i18n="longitude">LÄNGENGRAD</small><b id="iss-longitude">—</b></div><div><small data-i18n="altitude">HÖHE</small><b id="iss-altitude">—</b></div><div><small data-i18n="velocity">GESCHWINDIGKEIT</small><b id="iss-velocity">—</b></div></div></section>
+      <label class="layer"><span class="layer-icon orbit">◎</span><span><b id="orbit-title"></b><small id="orbit-note"></small></span><input id="orbit-toggle" type="checkbox"></label>
+      <section id="orbit-box" class="layer-insight" hidden>
+        <div class="insight-head"><strong id="orbit-count"></strong><select id="orbit-group" aria-labelledby="orbit-title"><option value=""></option><option value="stations"></option><option value="weather"></option><option value="science"></option></select></div>
+        <input type="search" id="orbit-search" style="width:100%;margin:8px 0;background:#08121f;border:1px solid #34516a;color:white;padding:9px;border-radius:6px;font-size:16px">
+        <div id="orbit-list" style="max-height:160px;overflow:auto"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:#99deff;font-size:12px"><output id="orbit-clock"></output><button type="button" id="orbit-now" style="color:#76e2fc;background:#10293d;padding:8px;border:0;border-radius:6px"></button></div>
+        <input type="range" id="orbit-time" min="-90" max="90" value="0" step="5" aria-labelledby="orbit-clock" style="width:100%;height:34px;accent-color:#69d7f0">
+        <small id="orbit-key" style="color:#9bbbd0"></small>
+      </section>
       
       
       <div class="section-title" data-i18n="selectedObject">AUSGEWÄHLTES OBJEKT</div>
@@ -56,7 +66,7 @@ app.innerHTML = `
       <div id="global-rain-legend" class="data-legend weather-scale-legend" hidden><strong data-i18n="globalRainLegendTitle">GLOBALER NIEDERSCHLAG</strong><p data-i18n="globalRainLegendText">Satellitengestützte Schätzung der Niederschlagsmenge über eine Stunde. Kein lokales Radarbild.</p><small data-i18n="globalRainCaution">CMORPH2 · Echtzeitproduktion laut Anbieter im Testbetrieb.</small><small>RealEarth · Produkt c2accum1hr · <a href="https://wms.ssec.wisc.edu/products/" target="_blank" rel="noopener">Produktinfo</a></small></div>
       <div id="natural-satellite-legend" class="data-legend weather-scale-legend" hidden><strong data-i18n="naturalSatelliteLegendTitle">SATELLITENBILD · GLOBAL</strong><p data-i18n="naturalSatelliteLegendText">Globales sichtbares Satellitenbild mit Infrarot-Ergänzung auf der Nachtseite. Das globale sichtbare Produkt ist kein durchgehendes True-Colour-RGB-Bild.</p><small>RealEarth · globalvis-tsp + globalir · <a href="https://wms.ssec.wisc.edu/products/" target="_blank" rel="noopener">Produktinfo</a></small></div>
       <div id="satweave-legend" class="data-legend weather-scale-legend" hidden><strong>SATWEAVE · SICHTBARES LICHT</strong><p>Globales sichtbares Tageslicht-Satellitenbild in neutralen Graustufen. Nachts transparent; Aktualisierung etwa stündlich, Verzögerung ungefähr eine Stunde.</p><small>Google DeepMind / Google Research · CC BY 4.0 · <a href="https://developers.google.com/weathernext/guides/satweave" target="_blank" rel="noopener">Daten &amp; Lizenz</a></small></div>
-      <div id="mtg-geocolour-legend" class="data-legend weather-scale-legend" hidden><strong data-i18n="eumetsatGeoColourLegendTitle">EUMETSAT · MTG TRUE COLOUR</strong><p data-i18n="eumetsatGeoColourLegendText">Regionale Echtfarben-Satellitenaufnahme bei Tageslicht.</p><label style="pointer-events:auto;display:grid;grid-template-columns:1fr auto;align-items:center"><span data-i18n="mtgOpacity">MTG-Deckkraft</span><output for="mtg-opacity" id="mtg-value">100%</output><input type="range" id="mtg-opacity" min="0" max="100" step="5" value="100" style="grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:#55d6c2"></label><small>EUMETSAT MTG FCI · <a href="https://view.eumetsat.int/productviewer/productDetails/mtg_fd:rgb_truecolour?v=default" target="_blank" rel="noopener">Produktinfo</a></small></div>
+      <div id="mtg-geocolour-legend" class="data-legend weather-scale-legend" hidden><strong data-i18n="eumetsatGeoColourLegendTitle">EUMETSAT · MTG TRUE COLOUR</strong><p data-i18n="eumetsatGeoColourLegendText">Regionale Echtfarben-Satellitenaufnahme bei Tageslicht.</p><label style="pointer-events:auto;display:grid;grid-template-columns:1fr auto;align-items:center"><span data-i18n="mtgOpacity">MTG-Deckkraft</span><output for="mtg-opacity" id="mtg-value">100%</output><input type="range" id="mtg-opacity" min="0" max="100" step="5" value="100" style="grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:#55d6c2"></label><small id="mtg-load" role="status"></small><small>EUMETSAT MTG FCI · <a href="https://view.eumetsat.int/productviewer/productDetails/mtg_fd:rgb_truecolour?v=default" target="_blank" rel="noopener">Produktinfo</a></small></div>
       
       <div id="radar-legend" class="data-legend weather-scale-legend" hidden><strong data-i18n="rainRadar">REGENRADAR</strong><span data-i18n="radarScaleCaption">Niederschlagsintensität · qualitative Skala</span><div class="scale-gradient rain-scale"></div><div class="scale-labels"><span>Schwach</span><span>Mäßig</span><span>Stark</span><span>Sehr stark</span></div><small>Radar-Farbskala von RainViewer · <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Quelle</a></small></div><div id="warning-legend" class="data-legend warning-legend" hidden><strong data-i18n="weatherWarnings">WETTERWARNUNGEN</strong><span class="warning-key"><i class="warning-swatch warning-yellow"></i><b data-i18n="warningMinor">Gelb · Wetterwarnung</b></span><span class="warning-key"><i class="warning-swatch warning-orange"></i><b data-i18n="warningModerate">Orange · markantes Wetter</b></span><span class="warning-key"><i class="warning-swatch warning-red"></i><b data-i18n="warningSevere">Rot · Unwetterwarnung</b></span><span class="warning-key"><i class="warning-swatch warning-purple"></i><b data-i18n="warningExtreme">Violett · extremes Unwetter</b></span><small data-i18n="warningLegendNote">Die Farbe zeigt die DWD-Warnstufe. Details stehen in der jeweiligen Warnmeldung.</small><small>Warndaten: <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutscher Wetterdienst</a></small></div><div id="fire-legend" class="data-legend" hidden><strong>WALDBRÄNDE</strong><span><i class="legend-dot fire-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div id="volcano-legend" class="data-legend" hidden><strong>VULKANISCHE AKTIVITÄT</strong><span><i class="legend-dot volcano-dot"></i> Aktive Ereignisse</span><small>NASA EONET · offene Ereignisse</small></div><div class="map-tools"><button id="home-btn" title="Zur Weltansicht" data-i18n-title="worldView">⌂</button><button id="compass-btn" class="compass-btn" type="button" title="Nach Norden ausrichten" data-i18n-title="resetNorth"><span class="compass-rotor"><span class="compass-n">N</span><span class="compass-needle" aria-hidden="true">↑</span></span></button><button id="zoom-in" title="Vergrößern">＋</button><button id="zoom-out" title="Verkleinern">－</button></div><div id="quake-legend" class="quake-legend data-legend" hidden><strong>ERDBEBEN · MAGNITUDE</strong><span><i class="legend-dot low"></i> Unter M 3</span><span><i class="legend-dot medium"></i> M 3 bis unter M 5</span><span><i class="legend-dot high"></i> M 5 und höher</span></div></section>
   </main>
@@ -816,6 +826,7 @@ function setMtgGeoColourLayer(enabled){
   $('mtg-geocolour-legend').hidden=!enabled;
   if(!mapReady)return;
   setNaturalSatelliteLayer($('toggle-natural-satellite').checked);
+  if(enabled)showImageState();
   if(!enabled){
     if(map.getLayer('mtg-geocolour-layer'))map.setLayoutProperty('mtg-geocolour-layer','visibility','none');
     syncLegendPositions();
@@ -996,7 +1007,7 @@ async function loadIss() {
 }
 map.on('click', event => {
   if(!$('toggle-weather').checked)return;
-  const interactive=['earthquake-points','wildfire-points','volcano-points','aircraft-points','iss-point','iss-label'];
+  const interactive=['orbital','earthquake-points','wildfire-points','volcano-points','aircraft-points','iss-point','iss-label'];
   if(map.getLayer('ship-points'))interactive.push('ship-points');
   const hits=map.queryRenderedFeatures(event.point,{layers:interactive.filter(id=>map.getLayer(id))});
   if(hits.length)return;
@@ -1196,3 +1207,20 @@ setInterval(()=>{
 },15000);
 setInterval(() => { if (mapReady) { loadEonetCategory('wildfires'); loadEonetCategory('volcanoes'); } }, 15 * 60 * 1000);
 window.addEventListener('resize', () => { map.resize(); syncLegendPositions(); });
+
+mountOrbits(map,renderDetails,escapeHtml,weatherLabel);
+const imageSources=['natural-satellite-ir-source','natural-satellite-source','mtg-geocolour-source'];
+const failedImages=new Set();
+function showImageState(){
+  if(!$('toggle-mtg-geocolour').checked||!mapReady)return;
+  const active=imageSources.filter(id=>id!==imageSources[0]||!$('toggle-clouds').checked);
+  const loaded=active.every(id=>map.getSource(id)&&map.isSourceLoaded(id));
+  $('mtg-load').textContent=active.some(id=>failedImages.has(id))
+    ?weatherLabel('Bilddaten teilweise nicht verfügbar','Some imagery unavailable','Faltan imágenes')
+    :loaded?weatherLabel('Ladevorgang beendet','Loading complete','Carga finalizada')
+    :weatherLabel('Satellitenbilder laden …','Loading imagery …','Cargando imágenes …');
+}
+map.on('sourcedataloading',e=>{if(imageSources.includes(e.sourceId)){failedImages.delete(e.sourceId);showImageState()}});
+map.on('error',e=>{if(imageSources.includes(e.sourceId)){failedImages.add(e.sourceId);showImageState()}});
+map.on('idle',showImageState);
+uiLanguageSelect.addEventListener('change',showImageState);
