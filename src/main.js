@@ -1,3 +1,4 @@
+import {mountAtlas} from './atlas.js';
 import {mountOrbits} from './orbits.js';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -23,13 +24,13 @@ app.innerHTML = `
       <label class="layer"><span class="layer-icon water-vapor">≋</span><span><b data-i18n="waterVapor">Wasserdampf</b><small id="water-vapor-status" data-i18n="waterVaporStatus">RealEarth · globale Wasserdampfkarte</small></span><input id="toggle-water-vapor" type="checkbox"></label>
       <div class="layer-group-title" data-i18n="precipitationGroup">NIEDERSCHLAG</div>
       <label class="layer precipitation-source"><span class="layer-icon global-rain">▧</span><span><b data-i18n="satelliteGlobal">Satellit · global</b><small id="global-rain-status" data-i18n="globalRainStatus">RealEarth · globale 1-Stunden-Schätzung</small></span><input id="toggle-global-rain" type="checkbox"></label>
+      <label class="layer precipitation-source"><span class="layer-icon radar">▦</span><span><b data-i18n="radarRegional">Radar · regional</b><small id="radar-status">RainViewer · letzte 2 Stunden</small></span><input id="toggle-radar" type="checkbox"></label>
+      <label class="layer"><span class="layer-icon warning">⚠</span><span><b data-i18n="weatherWarnings">Amtliche Wetterwarnungen</b><small id="warning-status" data-i18n="warningGermanyOnly">DWD · Deutschland</small></span><input id="toggle-weather-warnings" type="checkbox"></label>
+      <section id="warning-insight" class="layer-insight" hidden><div class="insight-head"><strong id="warning-summary-count">—</strong><span data-i18n="activeWarnings">Aktive Warnungen</span></div><small id="warning-source-status" class="source-status">DWD · lade Warnmeldungen …</small><div id="warning-event-list" class="event-list"><div class="event-empty" data-i18n="warningLoading">Warnmeldungen werden geladen …</div></div><small class="weather-source">Amtliche Daten: <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutscher Wetterdienst</a></small></section>
       <div class="layer-group-title" data-i18n="satelliteImageryGroup">SATELLITENBILDER</div>
       <label class="layer"><span class="layer-icon satellite-view">◉</span><span><b data-i18n="naturalSatellite">Satellitenbild · global</b><small id="natural-satellite-status" data-i18n="naturalSatelliteStatus">RealEarth · globales Satellitenbild · stündlich</small></span><input id="toggle-natural-satellite" type="checkbox"></label>
       <label class="layer"><span class="layer-icon satellite-view">◉</span><span><b>SatWeave · Testbild</b><small id="satweave-status">Google · sichtbares Satellitenbild · stündlich</small></span><input id="toggle-satweave" type="checkbox"></label>
       <label class="layer"><span class="layer-icon satellite-view">◉</span><span><b data-i18n="eumetsatGeoColour">Satellit · Europa (MTG)</b><small id="mtg-geocolour-status" data-i18n="eumetsatGeoColourStatus">EUMETSAT · MTG GeoColour · ca. 10 Min.</small></span><input id="toggle-mtg-geocolour" type="checkbox"></label>
-      <label class="layer precipitation-source"><span class="layer-icon radar">▦</span><span><b data-i18n="radarRegional">Radar · regional</b><small id="radar-status">RainViewer · letzte 2 Stunden</small></span><input id="toggle-radar" type="checkbox"></label>
-      <label class="layer"><span class="layer-icon warning">⚠</span><span><b data-i18n="weatherWarnings">Amtliche Wetterwarnungen</b><small id="warning-status" data-i18n="warningGermanyOnly">DWD · Deutschland</small></span><input id="toggle-weather-warnings" type="checkbox"></label>
-      <section id="warning-insight" class="layer-insight" hidden><div class="insight-head"><strong id="warning-summary-count">—</strong><span data-i18n="activeWarnings">Aktive Warnungen</span></div><small id="warning-source-status" class="source-status">DWD · lade Warnmeldungen …</small><div id="warning-event-list" class="event-list"><div class="event-empty" data-i18n="warningLoading">Warnmeldungen werden geladen …</div></div><small class="weather-source">Amtliche Daten: <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutscher Wetterdienst</a></small></section>
       <div class="layer-group-title" data-i18n="naturalEvents">NATUREREIGNISSE</div>
       <label class="layer"><span class="layer-icon quake">✳</span><span><b data-i18n="earthquakes">Erdbeben</b><small id="quake-period-label">USGS · letzte 24 Stunden</small></span><input id="toggle-quakes" type="checkbox"></label>
       <section id="quake-insight" class="layer-insight" hidden><div class="insight-head"><strong id="quake-summary-count">—</strong><span id="quake-summary-period">24 Stunden</span></div><div class="filter-panel"><label><span data-i18n="timeRange">ZEITRAUM</span><select id="quake-period" aria-label="Erdbeben-Zeitraum"><option value="all_day">24 Stunden</option><option value="all_week">7 Tage</option><option value="all_month">30 Tage</option></select></label><label><span data-i18n="minMagnitude">MINDEST-MAGNITUDE</span><select id="quake-min-mag" aria-label="Mindest-Magnitude"><option value="0">Alle</option><option value="2">M 2+</option><option value="3">M 3+</option><option value="4">M 4+</option><option value="5">M 5+</option></select></label></div><small id="quake-source-status" class="source-status">Warte auf Daten</small><div id="quake-event-list" class="event-list"></div></section>
@@ -91,7 +92,7 @@ function applyUiLanguage(language){const d=UI_TEXT[language]||UI_TEXT.de;documen
 
       localStorage.setItem('gods-eye-ui-language',language);}
 const savedUiLanguage=localStorage.getItem('gods-eye-ui-language');if(['de','en','es'].includes(savedUiLanguage))uiLanguageSelect.value=savedUiLanguage;applyUiLanguage(uiLanguageSelect.value);uiLanguageSelect.addEventListener('change',()=>{applyUiLanguage(uiLanguageSelect.value);if(quakeTotalFeatures.length)applyQuakeFilters();if(wildfireFeatures.length)renderEventList('wildfire-event-list',wildfireFeatures,'wildfires');if(volcanoFeatures.length)renderEventList('volcano-event-list',volcanoFeatures,'volcanoes');});
-const stamp = () => $('updated').textContent = 'AKTUALISIERT ' + new Date().toLocaleTimeString('de-DE');
+const stamp = () => $('updated').textContent = weatherLabel('AKTUALISIERT ','UPDATED ','ACTUALIZADO ') + new Date().toLocaleTimeString('de-DE');
 const sidePanel = $('side-panel');
 const panelToggle = $('panel-toggle');
 let quakeFeatures = [];
@@ -185,7 +186,7 @@ function applyMapLanguage(language) {
   const fallback = ['name:latin', 'name'];
   const expression = ['coalesce', ...preferred.map(field => ['get', field]), ...fallback.map(field => ['get', field])];
   for (const layer of map.getStyle().layers) {
-    if (layer.type === 'symbol' && layer.layout && layer.layout['text-field'] !== undefined) {
+    if (layer.source==='openmaptiles' && layer.type === 'symbol' && layer.layout && layer.layout['text-field'] !== undefined) {
       try { map.setLayoutProperty(layer.id, 'text-field', expression); } catch (error) { /* Skip incompatible label layers. */ }
     }
   }
@@ -538,7 +539,8 @@ function safeUrl(value) { try { const u = new URL(value); return u.protocol === 
 async function loadQuakes() {
   const period = $('quake-period').value;
   const periodLabel = period === 'all_week' ? '7 Tage' : period === 'all_month' ? '30 Tage' : '24 Stunden';
-  setStatus('Lade USGS-Erdbebendaten · ' + periodLabel + ' …');
+  const loading=weatherLabel('Erdbeben werden geladen …','Loading earthquakes …','Cargando sismos …');
+  setStatus(loading);
   try {
     const response = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/' + period + '.geojson', { cache: 'no-store' });
     if (!response.ok) throw new Error('USGS HTTP ' + response.status);
@@ -548,6 +550,7 @@ async function loadQuakes() {
       properties: { kind: 'earthquake', mag: feature.properties.mag ?? 0, place: feature.properties.place || 'Erdbeben', depth: feature.geometry.coordinates[2] ?? 0, time: feature.properties.time, url: feature.properties.url, status: feature.properties.status }
     }));
     applyQuakeFilters();
+    if($('status').textContent===loading)setStatus(weatherLabel('Globus bereit','Globe ready','Globo listo'));
     $('quake-source-status').textContent = (uiLanguageSelect.value === 'en' ? 'USGS · updated ' : uiLanguageSelect.value === 'es' ? 'USGS · actualizado ' : 'USGS · aktualisiert ') + new Date().toLocaleTimeString();
     stamp();
   } catch (error) {
@@ -1227,6 +1230,7 @@ map.on('idle',showImageState);
 uiLanguageSelect.addEventListener('change',showImageState);
 
 // A view stores camera and layer switches only. Never serialize search text or user settings.
+const atlas=mountAtlas(map,weatherLabel);
 const switches=[...document.querySelectorAll('input[id^="toggle-"],#orbit-toggle')];
 function updateViewControls(){
   $('view-count').textContent=switches.filter(el=>el.checked).length+' / '+switches.length;
@@ -1237,7 +1241,7 @@ function currentView(){
   const {lng,lat}=map.getCenter().wrap();
   const camera=[lng,lat,map.getZoom(),map.getBearing(),map.getPitch()].map(n=>Number(n.toFixed(5)));
   const layers=switches.filter(el=>el.checked).map(el=>el.id.replace(/^toggle-/,''));
-  return location.origin+location.pathname+'#v1/'+camera.join(',')+'/'+layers.join(',')+'/'+$('mtg-opacity').value;
+  return location.origin+location.pathname+'#v1/'+camera.join(',')+'/'+layers.join(',')+'/'+$('mtg-opacity').value+'/'+atlas.encode();
 }
 $('copy-view').onclick=async()=>{
   const url=currentView();
@@ -1253,11 +1257,12 @@ $('copy-view').onclick=async()=>{
 function restoreView(){
   updateViewControls();
   if(!mapReady||!location.hash.startsWith('#v1/'))return;
-  const [,raw,ids,alpha]=location.hash.split('/');
+  const [,raw,ids,alpha,theme,showLabels]=location.hash.split('/');
   const nums=raw.split(',').map(Number);
   if(ids===undefined||nums.length!==5||!nums.every(Number.isFinite))return;
   const [lng,lat,zoom,bearing,pitch]=nums;
   if(Math.abs(lng)>180||Math.abs(lat)>90||zoom<0||zoom>24||Math.abs(bearing)>360||pitch<0||pitch>85)return;
+  atlas.restore(theme,showLabels);
   map.jumpTo({center:[lng,lat],zoom,bearing,pitch});
   const active=new Set(ids.split(','));
   for(const el of switches){
@@ -1275,3 +1280,51 @@ map.on('load',restoreView);
 map.on('movestart',updateViewControls);
 window.addEventListener('hashchange',restoreView);
 updateViewControls();
+
+import {mountMobile} from './mobile.js';
+import {mountEvents} from './events.js';
+mountMobile();
+mountEvents(map,()=>({earthquakes:quakeFeatures,wildfires:wildfireFeatures,volcanoes:volcanoFeatures}),showDetails,weatherLabel);
+
+// Retain the native checkboxes and insights. Collapsing a category never changes its layers.
+const groupStyle=document.createElement('style');
+groupStyle.textContent=`
+#side-panel>*{flex-shrink:0}
+#side-panel .group-hidden{display:none!important}
+#side-panel .layer-group-title{display:flex;align-items:center;min-height:44px;margin:3px 0;padding:6px 3px;border-bottom:1px solid #1d3043;cursor:pointer;font-size:11px;letter-spacing:.7px;color:#b1ccdf}
+#side-panel .layer-group-title:before{content:'›';font:20px/1 sans-serif;color:#78d5ed;margin:0 12px 0 3px}
+#side-panel .layer-group-title[aria-expanded=true]:before{transform:rotate(90deg)}
+#side-panel .layer-group-title:after{content:attr(data-count);margin-left:auto;font:12px system-ui;letter-spacing:0;color:#91acbf}
+#side-panel .layer-group-title.has-active:after{color:#65dfef}
+#side-panel .layer input[type=checkbox]{appearance:none;flex:none;width:30px;height:18px;border:1px solid #436078;border-radius:20px;background:#1a2c3c;position:relative;margin:0;cursor:pointer}
+#side-panel .layer input[type=checkbox]:before{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;background:#a6bbce;border-radius:50%}
+#side-panel .layer input[type=checkbox]:checked{background:#176277;border-color:#65d5e7}
+#side-panel .layer input[type=checkbox]:checked:before{left:14px;background:#92f2ff}
+#side-panel .layer{grid-template-columns:28px minmax(0,1fr) 32px}
+#side-panel .section-title{font-size:10px}
+#side-panel .layer-count{font-size:11px;white-space:nowrap}
+`;
+document.head.append(groupStyle);
+const headings=[...sidePanel.querySelectorAll('.layer-group-title')];
+for(const heading of headings){
+  const children=[];
+  for(let el=heading.nextElementSibling;el&&!el.matches('.layer-group-title,.section-title');el=el.nextElementSibling)children.push(el);
+  const controls=children.flatMap(el=>[...el.querySelectorAll('input[type=checkbox]')]).filter(el=>switches.includes(el));
+  const count=()=>{
+    const active=controls.filter(el=>el.checked).length;
+    heading.dataset.count=active+' / '+controls.length;
+    heading.classList.toggle('has-active',active>0);
+    $('view-count').textContent=switches.filter(el=>el.checked).length+' / '+switches.length;
+  };
+  const expand=open=>{
+    heading.setAttribute('aria-expanded',String(open));
+    children.forEach(el=>el.classList.toggle('group-hidden',!open));
+  };
+  heading.setAttribute('role','button');heading.tabIndex=0;
+  heading.onclick=()=>expand(heading.getAttribute('aria-expanded')!=='true');
+  heading.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();heading.click()}};
+  controls.forEach(el=>el.addEventListener('change',()=>{count();if(el.checked)expand(true)}));
+  count();expand(controls.some(el=>el.checked)&&heading.dataset.i18n!=='space');
+  if(heading.dataset.i18n==='space')map.on('load',()=>{if($('orbit-toggle').checked)expand(true)});
+  new MutationObserver(count).observe(heading,{childList:true});
+}

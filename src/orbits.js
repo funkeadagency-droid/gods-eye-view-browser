@@ -13,7 +13,7 @@ function locate(rec,date){
 
 export function mountOrbits(map,details,escape,t){
   const toggle=$('orbit-toggle'),box=$('orbit-box'),filter=$('orbit-group'),search=$('orbit-search'),time=$('orbit-time');
-  let records=[],chosen=null,timer,loading=false;
+  let records=[],chosen=null,timer,loading=false,following=false;
   function labels(){
     $('orbit-title').textContent=t('Satelliten & Bahnen','Satellites & orbits','Satélites y órbitas');
     $('orbit-note').textContent=t('Berechnet · CelesTrak · SGP4','Estimated · CelesTrak · SGP4','Estimación · CelesTrak · SGP4');
@@ -22,7 +22,8 @@ export function mountOrbits(map,details,escape,t){
     search.placeholder=t('Name oder NORAD-ID','Name or NORAD ID','Nombre o ID NORAD');
     $('orbit-now').textContent=t('Jetzt','Now','Ahora');
     $('orbit-key').textContent=t('Gestrichelt · nächste 90 Min.','Dashed · next 90 min','Discontinua · próximos 90 min');
-    draw();
+    const frame=draw();
+    if(frame?.current)renderOrbit(frame.current,frame.date);
   }
   function draw(){
     if(!toggle.checked||!records.length||!map.getSource('orbital'))return;
@@ -59,19 +60,63 @@ export function mountOrbits(map,details,escape,t){
     document.querySelectorAll('[data-orbit-detail]').forEach(el=>{
       el.hidden=!current||el.dataset.orbitDetail!==chosen;
       if(el.hidden)return;
-      el.querySelector('output').textContent=stamp(current,date);
+      const value=stamp(current,date),output=el.querySelector('output');
+      if(output.textContent!==value)output.textContent=value;
       el.querySelector('input').value=time.value;
     });
-    return {points,date};
+    if(chosen&&!current)deselect();
+    return {current,date};
 
   }
   function stamp(point,date){
-    return point.properties.km+' km · '+date.toISOString().slice(0,16).replace('T',' ')+' UTC';
+    const shift=Number(time.value);
+    return point.properties.km+' km · '+date.toISOString().slice(5,16).replace('T',' ')+' UTC'+(shift?' ('+(shift>0?'+':'')+shift+' min)':'');
+  }
+  const sheet=$('detail-sheet');
+  function detach(){
+    following=false;
+    document.querySelectorAll('[data-orbit-follow]').forEach(button=>{
+      button.setAttribute('aria-pressed','false');
+      button.textContent=t('Folgen','Follow','Seguir');
+    });
+  }
+  function deselect(){
+    detach();
+    chosen=null;
+    if($('mobile-details').querySelector('[data-orbit-detail]'))sheet.classList.remove('is-visible');
+    document.querySelectorAll('[data-orbit-detail]').forEach(el=>el.remove());
+  }
+  function center(point,duration){
+    if(!point||!sheet.classList.contains('is-visible'))return;
+    // Leave room for the bottom sheet without changing the map's global padding.
+    const bounds=map.getContainer().getBoundingClientRect();
+    const overlap=Math.max(0,bounds.bottom-sheet.getBoundingClientRect().top);
+    const shift=matchMedia('(max-width:700px)').matches
+      ? Math.min(overlap*0.47,bounds.height*0.26,bounds.width*0.27):0;
+    map.easeTo({center:point.geometry.coordinates,offset:[0,-shift],duration},{orbitMotion:true});
   }
   function focusOrbit(){
-    const point=draw()?.points.find(p=>p.properties.id===chosen);
-    if(point)map.easeTo({center:point.geometry.coordinates,duration:350});
+    center(draw()?.current,350);
   }
+  function follow(){
+    if(following){detach();return}
+    following=true;
+    document.querySelectorAll('[data-orbit-follow]').forEach(button=>{
+      button.setAttribute('aria-pressed','true');
+      button.textContent=t('Stoppen','Stop','Detener');
+    });
+    focusOrbit();
+  }
+  map.on('movestart',event=>{if(following&&!event.orbitMotion)detach()});
+  new MutationObserver(()=>{
+    if(!chosen)return;
+    if(!sheet.classList.contains('is-visible')||!$('mobile-details').querySelector('[data-orbit-detail]')){
+      deselect();draw();
+    }
+  }).observe(sheet,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+  if('ResizeObserver' in window)new ResizeObserver(()=>{
+    if(chosen&&sheet.classList.contains('is-visible')&&$('mobile-details').querySelector('[data-orbit-detail]'))focusOrbit();
+  }).observe(sheet);
   for(const panel of [$('details'),$('mobile-details')]){
     panel.addEventListener('input',e=>{
       if(!e.target.matches('[data-orbit-detail] input')||!toggle.checked)return;
@@ -79,26 +124,57 @@ export function mountOrbits(map,details,escape,t){
     });
     panel.addEventListener('click',e=>{
       if(!e.target.matches('[data-orbit-detail] button')||!toggle.checked)return;
+      if(e.target.matches('[data-orbit-follow]'))return follow();
       time.value=0;focusOrbit();
     });
   }
+  function renderOrbit(point,date){
+    const obj=records.find(o=>o.id===chosen);
+    const epoch=new Date(obj.epoch).toISOString().slice(0,16).replace('T',' ');
+    const group=Array.from(filter.options).find(o=>o.value===obj.group).textContent;
+    const caption=t('Berechnete Höhe','Estimated altitude','Altitud estimada');
+    const button='height:40px;padding:0 12px;border-radius:9px;color:#90e8ff;border:1px solid #2c536b;background:#123044;font-size:13px';
+    const html=`<div data-orbit-detail="${chosen}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div style="min-width:0"><div class="tag" style="color:${colors[obj.group]}">${escape(group)} · NORAD ${chosen}</div>
+        <h3 style="margin:4px 0;overflow-wrap:anywhere">${escape(obj.name)}</h3></div>
+        <button type="button" data-orbit-follow aria-pressed="${following}" style="${button}">${following?t('Stoppen','Stop','Detener'):t('Folgen','Follow','Seguir')}</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline;color:#a6bfd3;font-size:12px">
+        <span>${caption}</span><output style="color:#e4f6ff;font-size:13px;font-variant-numeric:tabular-nums">${stamp(point,date)}</output>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+        <input aria-label="−90 / +90 min" type="range" min="-90" max="90" value="${time.value}" step="5" style="flex:1;min-width:0;height:40px;accent-color:#69d7f0">
+        <button type="button" style="${button}">${$('orbit-now').textContent}</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;color:#abc2d7;font-size:11px">
+        <span>${t('Bahndaten','Orbit epoch','Época orbital')} · ${epoch} UTC</span>
+        <a href="https://celestrak.org/satcat/records.php?CATNR=${chosen}" target="_blank" rel="noopener">CelesTrak ↗</a>
+      </div>
+    </div>`;
+    details(html);
+  }
   function pick(id){
+    if(!toggle.checked)return;
+    detach();
     chosen=id;
-    const {points,date}=draw();
-    const point=points.find(p=>p.properties.id===id);
-    if(!point)return;
-    const obj=records.find(o=>o.id===id);
-    map.easeTo({center:point.geometry.coordinates,duration:750});
-    details('<div data-orbit-detail="'+id+'"><div class="tag">NORAD '+id+' · SGP4</div><h3>'+escape(obj.name)+'</h3><p>'+t('Berechnete Höhe','Estimated altitude','Altitud estimada')+' · <output>'+stamp(point,date)+'</output></p><div style="display:flex;align-items:center;gap:8px"><input aria-label="−90 / +90 min" type="range" min="-90" max="90" value="'+time.value+'" step="5" style="flex:1;min-width:0;height:36px;accent-color:#69d7f0"><button style="background:#16334b;color:white;padding:9px;border:none;border-radius:6px">'+$('orbit-now').textContent+'</button></div><p>'+t('Bahndaten','Orbit epoch','Época orbital')+' · '+new Date(obj.epoch).toISOString().slice(0,16).replace('T',' ')+' UTC</p><a href="https://celestrak.org/satcat/records.php?CATNR='+id+'" target="_blank" rel="noopener">CelesTrak ↗</a></div>');
+    const frame=draw();
+    if(!frame?.current){deselect();return}
+    renderOrbit(frame.current,frame.date);
+    center(frame.current,650);
+  }
+  function refresh(){
+    if(document.hidden||!toggle.checked)return;
+    const frame=draw();
+    if(following)center(frame?.current,600);
   }
   async function sync(){
     box.hidden=!toggle.checked;
     clearInterval(timer);
     if(!map.getLayer('iss-point'))return;
     if(!toggle.checked){
-      if($('mobile-details').querySelector('[data-orbit-detail]'))$('detail-sheet').classList.remove('is-visible');
-      document.querySelectorAll('[data-orbit-detail]').forEach(el=>el.remove());
-      chosen=null;
+      deselect();
+      time.value=0;
       for(const id of ['orbital','ground-track'])map.getSource(id)?.setData(collection([]));
       return;
     }
@@ -132,12 +208,15 @@ export function mountOrbits(map,details,escape,t){
       map.addLayer({id:'orbital',type:'circle',source:'orbital',paint:{'circle-radius':['get','r'],'circle-color':['get','color'],'circle-stroke-width':1.2,'circle-stroke-color':'#0a1c30'}},'iss-point');
       map.on('click','orbital',e=>pick(e.features[0].properties.id));
     }
-    draw();timer=setInterval(()=>{if(!document.hidden)draw()},15000);
+    draw();
+    let tick=0;
+    timer=setInterval(()=>{if(++tick%10===0||following)refresh()},1500);
   }
   $('orbit-list').onclick=e=>{const b=e.target.closest('[data-norad]');if(b)pick(b.dataset.norad)};
-  filter.onchange=search.oninput=()=>{chosen=null;draw()};
-  time.oninput=draw;
-  $('orbit-now').onclick=()=>{time.value=0;draw()};
+  filter.onchange=search.oninput=()=>{deselect();draw()};
+  document.addEventListener('visibilitychange',refresh);
+  time.oninput=focusOrbit;
+  $('orbit-now').onclick=()=>{time.value=0;focusOrbit()};
   toggle.onchange=sync;
   $('ui-language').addEventListener('change',labels);
   labels();map.on('load',sync);
