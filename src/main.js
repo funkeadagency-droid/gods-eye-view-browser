@@ -13,8 +13,9 @@ app.innerHTML = `
   <main class="workspace">
     <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="false" aria-label="Seitenleiste öffnen">☰</button>
     <aside class="panel" id="side-panel">
-      <div class="panel-heading"><span data-i18n="overview">GLOBALE ÜBERSICHT</span><span class="muted">01 / 06</span></div>
-      <div class="section-title"><span data-i18n="layers">DATENEBENEN</span> <span class="layer-count">06</span></div>
+      <div class="panel-heading"><span data-i18n="overview">GLOBALE ÜBERSICHT</span><button id="copy-view" type="button" style="border:1px solid #285168;border-radius:6px;color:#70dcff;background:#0d202f;padding:9px;font-size:12px"></button></div>
+      <input id="view-link" readonly hidden aria-label="URL" style="width:100%;padding:8px;color:white;background:#091723">
+      <div class="section-title"><span data-i18n="layers">DATENEBENEN</span> <span class="layer-count" id="view-count"></span></div>
       <div class="layer-group-title" data-i18n="weatherGroup">WETTER</div>
       <label class="layer"><span class="layer-icon weather">☼</span><span><b data-i18n="weatherAtPoint">Wetter am Kartenpunkt</b><small id="weather-status" data-i18n="weatherClickHint">Aktuelle Werte per Kartenklick</small></span><input id="toggle-weather" type="checkbox"></label>
       <section id="weather-insight" class="layer-insight" hidden><div class="insight-head"><strong id="weather-place">—</strong><span id="weather-updated" class="source-status">—</span></div><div id="weather-readout" class="weather-readout"><div class="event-empty" data-i18n="weatherClickHint">Kartenpunkt auswählen, um Wetterdaten abzurufen.</div></div><small class="weather-source">Open-Meteo · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Quelle</a></small></section>
@@ -1224,3 +1225,53 @@ map.on('sourcedataloading',e=>{if(imageSources.includes(e.sourceId)){failedImage
 map.on('error',e=>{if(imageSources.includes(e.sourceId)){failedImages.add(e.sourceId);showImageState()}});
 map.on('idle',showImageState);
 uiLanguageSelect.addEventListener('change',showImageState);
+
+// A view stores camera and layer switches only. Never serialize search text or user settings.
+const switches=[...document.querySelectorAll('input[id^="toggle-"],#orbit-toggle')];
+function updateViewControls(){
+  $('view-count').textContent=switches.filter(el=>el.checked).length+' / '+switches.length;
+  $('copy-view').textContent=weatherLabel('Link kopieren','Copy link','Copiar enlace');
+  $('view-link').hidden=true;
+}
+function currentView(){
+  const {lng,lat}=map.getCenter().wrap();
+  const camera=[lng,lat,map.getZoom(),map.getBearing(),map.getPitch()].map(n=>Number(n.toFixed(5)));
+  const layers=switches.filter(el=>el.checked).map(el=>el.id.replace(/^toggle-/,''));
+  return location.origin+location.pathname+'#v1/'+camera.join(',')+'/'+layers.join(',')+'/'+$('mtg-opacity').value;
+}
+$('copy-view').onclick=async()=>{
+  const url=currentView();
+  try{
+    await navigator.clipboard.writeText(url);
+    $('copy-view').textContent=weatherLabel('Kopiert ✓','Copied ✓','Copiado ✓');
+  }catch{
+    $('view-link').value=url;
+    $('view-link').hidden=false;
+    $('view-link').select();
+  }
+};
+function restoreView(){
+  updateViewControls();
+  if(!mapReady||!location.hash.startsWith('#v1/'))return;
+  const [,raw,ids,alpha]=location.hash.split('/');
+  const nums=raw.split(',').map(Number);
+  if(ids===undefined||nums.length!==5||!nums.every(Number.isFinite))return;
+  const [lng,lat,zoom,bearing,pitch]=nums;
+  if(Math.abs(lng)>180||Math.abs(lat)>90||zoom<0||zoom>24||Math.abs(bearing)>360||pitch<0||pitch>85)return;
+  map.jumpTo({center:[lng,lat],zoom,bearing,pitch});
+  const active=new Set(ids.split(','));
+  for(const el of switches){
+    const checked=active.has(el.id.replace(/^toggle-/,''));
+    if(el.checked===checked)continue;
+    el.checked=checked;
+    el.dispatchEvent(new Event('change'));
+  }
+  if(/^\d{1,3}$/.test(alpha)){$('mtg-opacity').value=alpha;updateMtgOpacity()}
+  updateViewControls();
+}
+switches.forEach(el=>el.addEventListener('change',updateViewControls));
+uiLanguageSelect.addEventListener('change',updateViewControls);
+map.on('load',restoreView);
+map.on('movestart',updateViewControls);
+window.addEventListener('hashchange',restoreView);
+updateViewControls();
