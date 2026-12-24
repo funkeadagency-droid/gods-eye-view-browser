@@ -233,7 +233,7 @@ map.on('load', () => {
   map.addSource('volcanoes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'volcano-points', type: 'circle', source: 'volcanoes', paint: { 'circle-radius': 7, 'circle-color': '#c28aff', 'circle-stroke-color': '#f0dcff', 'circle-stroke-width': 1.5, 'circle-opacity': 0.94 } });
   map.addLayer({ id: 'iss-point', type: 'circle', source: 'iss', paint: { 'circle-radius': 7, 'circle-color': '#66d9ff', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
-  map.addLayer({ id: 'iss-label', type: 'symbol', source: 'iss', layout: { 'text-field': 'ISS', 'text-font': ['Open Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.4] }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#000000', 'text-halo-width': 1.5 } });
+  map.addLayer({ id: 'iss-label', type: 'symbol', source: 'iss', layout: { 'text-field': 'ISS', 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.4] }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#000000', 'text-halo-width': 1.5 } });
   applyMapLanguage(languageSelect.value);
   syncLayer('earthquakes');
   syncLayer('iss');
